@@ -18,7 +18,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install pinned tools with mise
         uses: jdx/mise-action@v5
       - name: Run the benchmarks (make bench)
@@ -26,7 +26,7 @@ jobs:
       - name: Write throughput to the job summary
         run: ./scripts/bench/summary.sh >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the criterion report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: criterion-${{ matrix.os }}
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install pinned tools with mise
         uses: jdx/mise-action@v5
       - name: Update the lockfile to the newest dependency versions
