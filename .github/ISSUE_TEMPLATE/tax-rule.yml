@@ -1,0 +1,41 @@
+name: Tax rule request
+description: Ask fiskus to cover a statute section, a tax year or a rule it does not cover yet
+labels: ["tax-rule"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests follow the roadmap: a feature is added when it serves the clients it is built for. Please name the statute section and the years.
+  - type: input
+    id: section
+    attributes:
+      label: Statute section
+      placeholder: "for example § 32b EStG"
+    validations:
+      required: true
+  - type: input
+    id: years
+    attributes:
+      label: Tax years
+      placeholder: "for example 2024 to 2026"
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: The enacted text (Bundesgesetzblatt, gesetze-im-internet.de, or the BMF payroll table) with its URL.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What the calculation cannot do without it.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the roadmap and the existing issues.
+          required: true

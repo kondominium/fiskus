@@ -31,6 +31,7 @@
 # Contributing
 
 - [Overview](contributing/index.md)
+- [Reporting](contributing/reporting.md)
 - [Workflow](contributing/workflow.md)
 - [Code](contributing/code.md)
 - [Tests](contributing/tests.md)

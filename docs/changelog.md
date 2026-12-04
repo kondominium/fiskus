@@ -8,6 +8,8 @@ fiskus has no release yet. Its version is `0.1.0-dev` until 0.1.0 is cut.
 
 ### Added
 
+- GitHub issue forms for a wrong figure, an inconsistency and a tax rule request, with a [reporting guide](contributing/reporting.md). No code is needed to report. Security problems still go to security@kondominium.app.
+
 - `Display` for `Explanation`, which writes the steps of the tax as text: the basis, the zone, the unrounded tax, and the citation. The text is made only when it is formatted.
 
 ### Changed

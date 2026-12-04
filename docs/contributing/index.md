@@ -6,6 +6,7 @@ Start with [Workflow](workflow.md), then read the page for the part you are touc
 
 | Page | Read it for |
 |---|---|
+| [Reporting](reporting.md) | Reporting a wrong figure, an inconsistency or a missing rule, with no code |
 | [Workflow](workflow.md) | Branches, rebasing, commits, handover |
 | [Releasing](releasing.md) | Cutting a release, version policy, recovery |
 | [Code](code.md) | Gates, code rules, style, examples |

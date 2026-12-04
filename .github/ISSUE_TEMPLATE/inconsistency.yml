@@ -1,0 +1,38 @@
+name: Inconsistency
+description: Documentation, code or a rules file disagree with each other, or a link or citation is wrong
+labels: ["inconsistency"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for a mismatch that is not a wrong figure: a page that contradicts the code, a broken link, a wrong citation, a stale statement.
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: The file path and line, or the page URL.
+    validations:
+      required: true
+  - type: textarea
+    id: says
+    attributes:
+      label: What it says
+      description: Quote the text.
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What it should say, and why
+      description: Give the source if you have one (statute section, changelog entry, code).
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I checked that this is not a security problem. Those go to security@kondominium.app.
+          required: true
+        - label: I searched the existing issues.
+          required: true
