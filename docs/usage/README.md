@@ -4,23 +4,19 @@ This page is for developers and agents who call fiskus from Rust. It describes w
 
 ## Install
 
-fiskus is published on crates.io as `0.1.0-beta1`. Install it with:
-
-```sh
-cargo install fiskus
-```
+Depend on fiskus by path until a release is on crates.io:
 
 ```toml
 [dependencies]
-fiskus = "0.1.0-beta1"
+fiskus = { path = "../fiskus" }
 ```
 
 
 
 ## What it computes
 
-- `assess` returns the income tax (Einkommensteuer) for taxable income (zu versteuerndes Einkommen, zvE) under the tariff of § 32a EStG, for single and joint filing.
-- `explain` returns the same tax with its steps: the zone, the unrounded tax, the average and marginal rates, and the citation of the year's tariff.
+- `assess` returns the income tax (Einkommensteuer) for taxable income (zu versteuerndes Einkommen, zvE) under the tariff of § 32a EStG, for single and joint filing, with the average and marginal rates and the number of the zone. It has every number a caller needs.
+- `explain` returns the steps behind that tax: the basis, the zone, the unrounded tax, and the citation of the year's tariff. It does not repeat the tax or the rates. Its `Display` writes the steps as text.
 - `tariff_zones` returns the zones of a year. `basic_allowance_eur` returns its basic allowance.
 - `solidarity_surcharge` returns the solidarity surcharge (Solidaritätszuschlag) for a year, a filing status and an income tax, with the year's free threshold (Freigrenze). It returns `None` for a year without a threshold. `solidarity_free_threshold_eur` and `solidarity_source` give the threshold and its citation.
 
@@ -60,7 +56,7 @@ fn main() -> Result<(), Error> {
 }
 ```
 
-Run the bundled examples with `cargo run --example income_tax` and `cargo run --example explain_tax`, or with `make run-example-income-tax` and `make run-example-explain-tax`.
+In a checkout of the repository, run the examples with `cargo run --example income_tax` and `cargo run --example explain_tax`, or with `make run-example-income-tax` and `make run-example-explain-tax`.
 
 ## Inputs
 
@@ -81,8 +77,13 @@ Build an amount from euros with `Cents::from_euros(12_348)`, or from cents with 
 |---|---|---|
 | `taxable_income` | `Cents` | Taxable income, rounded down to whole euros |
 | `income_tax` | `Cents` | Tariff tax (tarifliche Einkommensteuer), whole euros |
+| `average_rate` | `f64` | Average tax rate (Durchschnittssteuersatz), a ratio of one, `0.0` for zero income |
+| `marginal_rate` | `f64` | Marginal tax rate (Grenzsteuersatz), a ratio of one, `0.0` in the zero zone |
+| `zone_number` | `Option<u8>` | Number of the zone that applies (§ 32a Abs. 1 EStG), `None` in the zero zone |
 
-`explain` returns an `Explanation`. Its fields are the zone (`zone`, a `ZoneStep` or `None` in the zero zone), `unrounded_basis_tax` (a `Fraction`), `income_tax_eur`, `average_rate`, `marginal_rate`, and `source` (a `Source` with the citation, the source and the archived copy, or `None` for a year without zones).
+The rates are `f64`, because they are ratios and not money. The tax is always `Cents`.
+
+`explain` returns an `Explanation`. Its fields are the year, the filing status, the basis (`basis_eur`), the basis after the table step (`tariff_basis_eur`), the basic allowance (`basic_allowance_eur`), the zone (`zone`, a `ZoneStep` or `None` in the zero zone), the unrounded tax (`unrounded_basis_tax`, a `Fraction`), the tax on the basis rounded down (`basis_tax_eur`), and `source` (a `Source` with the citation, the source and the archived copy, or `None` for a year without zones). It has no income tax and no rates: take those from `assess`.
 
 ## Errors
 
@@ -110,19 +111,26 @@ match assess(year, &unit) {
 }
 ```
 
-## Explanations and rates
+## Rates and explanations
+
+The rates come with the tax, from `assess`. The steps come from `explain`, and only when you need them.
 
 ```rust
-use fiskus::{Cents, FilingStatus, FilingUnit, TaxYear, explain};
+use fiskus::{Cents, FilingStatus, FilingUnit, TaxYear, assess, explain};
 
 let year = *TaxYear::ALL.last().unwrap();
 let unit = FilingUnit {
     filing: FilingStatus::Single,
     taxable_income: Cents::from_euros(1_000_000),
 };
+let assessment = assess(year, &unit).unwrap();
+println!("zone {:?}, marginal rate {:.1} %", assessment.zone_number, assessment.marginal_rate * 100.0);
+
 let explanation = explain(year, &unit).unwrap();
-println!("zone {:?}, marginal rate {:.1} %", explanation.zone.map(|z| z.number), explanation.marginal_rate * 100.0);
+print!("{explanation}");
 ```
+
+`explain` writes its steps as text with `Display`. The text costs nothing unless it is formatted.
 
 ## Solidarity surcharge
 
@@ -145,4 +153,4 @@ The threshold of the year comes from its rule file. For a year without one, the 
 
 ## Stability
 
-Before the crate is published, the API may change. The variants of `TaxYear` grow with each year. Match on them with a fallback arm, so a new year does not break your code.
+The API may change before 0.1.0 is released. The variants of `TaxYear` grow with each year. Match on them with a fallback arm, so a new year does not break your code.

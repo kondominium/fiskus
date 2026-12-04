@@ -26,9 +26,9 @@ The zones use `x'` in place of `x`. The zero zone uses `x` itself: a basis up to
 
 For VZ 2003 the zone formulas are the 2002 tariff. With `x'`:
 
-- zone 2, from 7 236 €: `t = (x' − 7 200) / 10 000`, tax `(768,85 · t + 1 990) · t`
-- zone 3, from 9 252 €: `t = (x' − 9 216) / 10 000`, tax `(278,65 · t + 2 300) · t + 432`
-- zone 4, from 55 008 €: tax `0,485 · x' − 9 872`
+- zone 2, from 7 236 €: `t = (x' − 7 200) / 10 000`, tax `(768.85 · t + 1 990) · t`
+- zone 3, from 9 252 €: `t = (x' − 9 216) / 10 000`, tax `(278.65 · t + 2 300) · t + 432`
+- zone 4, from 55 008 €: tax `0.485 · x' − 9 872`
 
 Zone 4 has a slope of 48,5 hundredths. fiskus stores it with `step_eur = 10` and `linear_h = 485`, so `t = x' / 10` gives the slope in whole hundredths.
 

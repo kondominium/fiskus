@@ -74,7 +74,7 @@ FoundationDB's testing rests on deterministic simulation. A whole cluster runs i
 
 - **Every failure can be replayed.** A failing run is kept with its seed, so it can be studied rather than guessed at.
 - **Stress the edges on purpose.** Generators favour the values where bugs hide: the zone thresholds, one cent on either side of them, zero and the largest values.
-- **Run long, with fresh seeds.** Many more random runs than a single change needs, repeated over time, find the bugs that short runs miss. This is planned.
+- **Run long, with fresh seeds.** Many more random runs than a single change needs, repeated over time, find the bugs that short runs miss. This is not yet in fiskus.
 - **Keep a permanent record.** Every bug found becomes a stored case, so each change is judged against the history.
 
 ## How the layers combine

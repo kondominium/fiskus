@@ -4,12 +4,13 @@ Applies to humans and agents. For branches and commits, see [Workflow](workflow.
 
 ## Gates
 
-Run `make gates` before handover. It runs every gate CI runs, and CI runs the same targets on every push.
+Run `make gates` before handover. It runs every gate. CI runs lint, tests, docs and coverage on every push, and the release workflow also runs `make package-check`.
 
 | Gate | Command | CI job |
 |---|---|---|
 | Lint: rustfmt, clippy and rustdoc, warnings denied, and cargo-deny | `make lint` | `lint` |
-| Tests: unit, property, doc, public API, guide, proofs | `make test-all` | `test` |
+| Tests: unit, property, doc, public API, guide and chart checks, conformance, proofs | `make test-all` | `test` |
+| Package: the crate packs, stays under 200 KB and has no test or example files | `make package-check` | `release` |
 | Coverage: lines at least 90% | `make test-coverage` | `coverage` |
 | Docs: the book builds | `make docs` | `docs` |
 
@@ -22,7 +23,7 @@ Run `make gates` before handover. It runs every gate CI runs, and CI runs the sa
 - No `f64` for money: binary floats can't store decimals exactly (`0.1 + 0.2 != 0.3`), which breaks equality checks and rounding. Use integer cents or a decimal type.
 - No `unwrap()` or `expect()` in library code reachable from user input. Return `Result`: bad input would panic the caller instead of returning an error it can handle.
 - No runtime filesystem reads. Tax parameters are compiled in: the binary is self-contained and reproducible, and stray files can't silently change results.
-- Provenance (the § citation and parameter version behind each number) is a planned separate feature. It is not in the code yet. The citations, sources and archived `reference` links stay in `rules/` as reference: readers shouldn't assume the code tracks sources it doesn't yet.
+- Provenance (the § citation and parameter version behind each number) is not yet in fiskus. The citations, sources and archived `reference` links stay in `rules/` as reference: readers shouldn't assume the code tracks sources it doesn't yet.
 - Verify tax figures against the statute before relying on them. Tax law changes, and numbers from memory or an LLM are often wrong.
 - Identifiers are English. Types, functions, fields, variables, constants, files, test names and parameter keys never use German, even where German is the precise tax term: one language keeps code consistent and searchable.
 - Docs and doc comments follow the [language rules](language.md), including German terms in parentheses after the English term. Why: readers find the German term, while code keeps the English name.
@@ -83,7 +84,7 @@ Bad: `/// Assesses tax.`
 
 Tax values live in `rules/<year>.toml`. The build checks them and compiles them in, so the library never reads them at runtime. Why and how: [How fiskus is built](../internal/build/README.md).
 
-Each year file has the basic allowance, `[basic_allowance]`, with the four fields `value_eur`, `citation`, `source` and `retrieved`, plus `reference`. A year with a tariff also has a `[source]` table with the same four fields, and one `[[zone]]` table per zone. A year without a tariff has neither.
+Each year file has the basic allowance, `[basic_allowance]`, with the four fields `value_eur`, `citation`, `source` and `retrieved`, plus `reference`. A year with a tariff also has a `[source]` table with the same four fields, and one `[[zone]]` table per zone. A year without a tariff has neither. A year with the § 32a Abs. 2 table step also has a `[table_step]` table, with `width_eur`, `added_eur`, `citation`, `source`, `retrieved` and `reference`.
 
 A year with a free threshold for the solidarity surcharge (§ 3 Abs. 3 SolZG) also has a `[solidarity]` table, with `free_threshold_single_eur`, `free_threshold_joint_eur`, and the four source fields. A year without it has no solidarity figure, and `solidarity_surcharge` returns `None` for it.
 

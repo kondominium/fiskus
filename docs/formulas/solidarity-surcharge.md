@@ -25,4 +25,4 @@ The thresholds are in `rules/<year>.toml` under `[solidarity]`, with the citatio
 - The mitigation cap holds: the surcharge is at most 11.9 % of the amount above the threshold.
 - A year without a threshold gives `None`.
 
-The rates and the threshold figures are checked against the statute text, not against a calculator. Conformance with the BMF calculator is planned work.
+The rates and the threshold figures are checked against the statute text, not against a calculator. Conformance with the BMF calculator is not yet in fiskus.

@@ -20,7 +20,7 @@ $$
 T(x) = \left\lfloor a\,t^2 + b\,t + c \right\rfloor, \qquad t = \frac{x - B}{s}
 $$
 
-with the zone's coefficients `a`, `b`, `c` and step `s`. A quadratic zone has `s = 10 000`, and its base is the euro before its start, `B = F − 1`. A linear zone has `a = 0` and `s = 1`. The zone is the last one whose start is at or below `x`. Below the start of zone 2 the tax is zero.
+with the zone's coefficients `a`, `b`, `c` and step `s`. A quadratic zone has `s = 10 000`, and in most years its base is the euro before its start, `B = F − 1`. VZ 2003 keeps the bases 7 200 € and 9 216 € of the 2002 text, and its table step (see table steps) moves the basis first. A linear zone has `a = 0` and `s = 1`, or `s = 10` where the slope has a half-hundredth. The zone is the last one whose start is at or below `x`. Below the start of zone 2 the tax is zero.
 
 The coefficients per year are listed below. A coefficient is in euros, and `t` is a number of steps. fiskus stores each coefficient in hundredths of a euro, so `quadratic_h = 91451` means `a = 914.51`. The exact form uses integers only:
 
@@ -46,13 +46,13 @@ The joint tax is therefore always a whole number of euros, and always even.
 
 ## Rates
 
-With the unrounded tax `U(x)` (the fraction before the floor), the average rate, also called the effective tax rate, is `T(x) / x` for `x > 0`. The marginal rate is the tax on the next euro, which is the derivative of the zone's formula:
+With the unrounded tax `U(x)` (the fraction before the floor), the average rate, also called the effective tax rate, is `T(x) / x` for `x > 0`. The marginal rate is the tax on the next euro, which is the derivative of the zone's formula. In VZ 2003 the derivative is taken at the stepped basis, so inside a 36 € block the tax on the next euro is 0 € and the figure is not that value there:
 
 $$
 m(x) = \frac{2\,a\,t + b}{s}
 $$
 
-`explain` reports both as ratios of one. They are `f64`, and they never feed back into a tax. The rates are described on the [rates and surcharge](../guides/how-income-taxes-are-calculated-in-germany.md#rates-and-surcharge-steuersatz-und-solidaritätszuschlag) section.
+`assess` reports both as ratios of one. They are `f64`, and they never feed back into a tax. The rates are described on the [rates and surcharge](../guides/how-income-taxes-are-calculated-in-germany.md#rates-and-surcharge-steuersatz-und-solidaritätszuschlag) section.
 
 ## Coefficients by year
 
@@ -67,8 +67,8 @@ The tests check behaviour for every listed year, not fixed figures. See [How fis
 - Zero tax up to the basic allowance, with any cents part.
 - Tax never falls as income rises, for single and joint filers.
 - Joint tax is twice the tax on half the income, rounded down.
-- Each euro of income adds at most one euro of tax, since every marginal rate is below one.
-- The tax changes by at most one euro at each zone start, so the zones join.
+- In years without a table step, each euro of income adds at most one euro of tax, since every marginal rate is below one. VZ 2003 is flat inside each 36 € block and can rise by a whole block at its edges.
+- In years without a table step, the tax changes by at most one euro at each zone start, so the zones join. In VZ 2003 it changes by at most one block (36 €) at a zone start.
 - The marginal rate equals the numerical derivative of the unrounded tax, and a joint filer's rate equals the single rate on half the income.
 - Each explanation's zone contains its basis, and its unrounded tax floors to the rounded tax.
 - Any `i128` income returns `Ok` or `Err` and never panics.

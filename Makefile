@@ -33,7 +33,7 @@ test-coverage: ## Line coverage, fails below 90% (writes target/llvm-cov/lcov.in
 gates: ## Every gate CI runs: lint, test-all, test-coverage, docs
 	$(MISE) run gates
 
-bench: ## Criterion benchmarks in benches/ (writes target/criterion). Measures, does not gate
+bench: ## Criterion benchmarks in scripts/bench (writes target/criterion). Measures, does not gate
 	$(MISE) run bench
 
 bench-summary: ## Summarize Criterion throughput from target/criterion into a markdown table

@@ -12,7 +12,7 @@ The first three steps run at build time. The last step is the binary at runtime.
 
 **Source files.** Each tax year has one file of parameters at `rules/<year>.toml`. Each parameter has its value, its citation, its source, the date it was retrieved, and a `reference` link to the archived source. Changing a year means changing one file.
 
-**Build check.** While the library builds, every file is validated. The build stops, with a message that names the file, for a value that is negative, a blank citation, source, retrieval date or reference, or a zone table that does not fit: a first zone that does not start at the allowance plus one euro, zones out of order, a step that is not positive, a tax that jumps by more than one euro at a zone start, or zones without a `[source]`. Bad data does not reach a release.
+**Build check.** While the library builds, every file is validated. The build stops, with a message that names the file, for a value that is negative, a blank citation, source, retrieval date or reference, or a zone table that does not fit: a first zone that does not start at the allowance plus one euro, zones out of order, a step that is not positive, a tax that jumps by more than one euro at a zone start, or by more than one table block in a year with a table step, or zones without a `[source]`. Bad data does not reach a release.
 
 **Generated code.** The checked values are written out as Rust code: one basic allowance, one tariff table and one source per tax year. `for_year`, `tariff_for`, `tariff_source_for` and `solidarity_for` look them up by `TaxYear`. A year without a tariff has no zones and no source. A year without a solidarity threshold has none. Nothing about the tables is decided at runtime.
 
@@ -34,9 +34,9 @@ The build check keeps the values in files that are easy to review, fails the bui
 - The library has no runtime dependencies. The parsing tools run only at build time.
 - The tariff's citation, source and archived copy are in the binary, and `explain` returns them. The basic allowance's citation, and every retrieval date, stay in the files for review. Carrying every provenance field in the binary is planned, and it is not yet in fiskus.
 
-## Proofs and fuzzing
+## Proofs
 
-The proofs take parameter values as arguments, or as symbolic zones with stated bounds. No file is read inside a proof, so the proofs check the same code that ships. The fuzz targets in `fuzz/` link the library as a dependency and call its public API, so they check the same build.
+The proofs take parameter values as arguments, or as symbolic zones with stated bounds. No file is read inside a proof, so the proofs check the same code that ships. 
 
 ## Packaging
 

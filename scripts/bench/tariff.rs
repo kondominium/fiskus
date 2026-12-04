@@ -64,7 +64,23 @@ fn explain_calls(c: &mut Criterion) {
     group.bench_function("every_year_and_boundary", |b| {
         b.iter(|| {
             units.iter().fold(0i128, |sink, (year, unit)| {
-                sink ^ explain(black_box(*year), black_box(unit)).map_or(0, |e| e.income_tax_eur)
+                sink ^ explain(black_box(*year), black_box(unit)).map_or(0, |e| e.basis_tax_eur)
+            })
+        });
+    });
+    group.finish();
+}
+
+fn explain_text(c: &mut Criterion) {
+    let units = all_units();
+    let mut group = c.benchmark_group("explain_text");
+    group.throughput(Throughput::Elements(units.len() as u64));
+    group.bench_function("every_year_and_boundary", |b| {
+        b.iter(|| {
+            units.iter().fold(0i128, |sink, (year, unit)| {
+                let length =
+                    explain(black_box(*year), black_box(unit)).map_or(0, |e| e.to_string().len());
+                sink ^ i128::try_from(length).unwrap_or(0)
             })
         });
     });
@@ -107,5 +123,12 @@ fn surcharge(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, assess_calls, explain_calls, error_path, surcharge);
+criterion_group!(
+    benches,
+    assess_calls,
+    explain_calls,
+    explain_text,
+    error_path,
+    surcharge
+);
 criterion_main!(benches);

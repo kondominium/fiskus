@@ -75,7 +75,7 @@ run = [
 ]
 
 [tasks.bench]
-description = "Criterion benchmarks in benches/ (writes target/criterion). Measures, does not gate"
+description = "Criterion benchmarks in scripts/bench (writes target/criterion). Measures, does not gate"
 run = "./scripts/bench/run.sh"
 
 [tasks.bench-summary]
@@ -123,9 +123,10 @@ description = "Fetch BMF results for generated cases: YEAR=2026 KIND=kinks|sampl
 run = "mkdir -p target/conformance && cargo run -q --example conformance_points -- \"$YEAR\" \"$KIND\" \"${COUNT:-50}\" > target/conformance/cases.csv && scripts/conformance/fetch.sh ${DRY_RUN:+--dry-run} < target/conformance/cases.csv"
 
 [tasks.package-check]
-description = "Check the packaged crate: cargo publish --dry-run, size under 200 KB, no forbidden paths"
+description = "Check the packaged crate: cargo publish --dry-run, cargo package (writes the .crate), size under 200 KB, no forbidden paths"
 run = [
   "cargo publish --dry-run --allow-dirty",
+  "cargo package --allow-dirty",
   "test \"$(stat -f%z target/package/fiskus-*.crate)\" -lt 204800",
   "! cargo package --list --allow-dirty | grep -E '^(tests/|benches/|examples/|docs/references/|fixtures/)'",
 ]

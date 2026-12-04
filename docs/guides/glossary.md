@@ -13,7 +13,7 @@ Terms used in the guide, with their German originals. Each term is listed under 
 | Allowance | Freibetrag | An amount that is exempt from tax or is subtracted before tax. The kinds are listed under basic allowance and child allowances. |
 | Assessment | Veranlagung | The process in which the tax office works out the tax for a filing unit. |
 | Assessment period | Veranlagungszeitraum (VZ) | The calendar year a tax is assessed for. In fiskus, `TaxYear`. |
-| Average tax rate | Durchschnittssteuersatz | The income tax divided by taxable income: the share of income that goes to tax. Also called the effective tax rate. In fiskus, `Explanation.average_rate`. |
+| Average tax rate | Durchschnittssteuersatz | The income tax divided by taxable income: the share of income that goes to tax. Also called the effective tax rate. In fiskus, `Assessment.average_rate`. |
 
 ## B
 
@@ -67,7 +67,7 @@ Terms used in the guide, with their German originals. Each term is listed under 
 
 | English | German | Context |
 |---|---|---|
-| Marginal tax rate | Grenzsteuersatz | The tax on the next euro of taxable income: the derivative of the zone's formula. In fiskus, `Explanation.marginal_rate`. |
+| Marginal tax rate | Grenzsteuersatz | The tax on the next euro of taxable income: the derivative of the zone's formula. In fiskus, `Assessment.marginal_rate`. |
 | Mitigation zone | Milderungszone | The band of the solidarity surcharge between the free threshold and the full 5.5 % rate. There the surcharge is capped at 11.9 % of the amount above the threshold. |
 
 ## P
@@ -78,7 +78,6 @@ Terms used in the guide, with their German originals. Each term is listed under 
 | Parental Allowance Act | Bundeselterngeld- und Elternzeitgesetz (BEEG) | The law that sets the parental allowance. |
 | Parliament | Bundestag | Passes changes to the tax laws. |
 | Progression reservation | Progressionsvorbehalt | Tax-free benefits, such as parental allowance, raise the rate applied to taxable income. Not yet in fiskus. |
-| Withholding guidance | Programmablaufplan (PAP) | The guidance the Federal Ministry of Finance publishes for employers' withholding. It applies the tariff's figures, and fiskus checks its figures against it. |
 
 ## R
 
@@ -119,6 +118,7 @@ Terms used in the guide, with their German originals. Each term is listed under 
 
 | English | German | Context |
 |---|---|---|
+| Withholding guidance | Programmablaufplan (PAP) | The guidance the Federal Ministry of Finance publishes for employers' withholding. It applies the tariff's figures, and fiskus checks its figures against it. |
 | Work-related expenses | Werbungskosten | Costs of earning the income, such as the travel to work, which are subtracted from the income from work. |
 
 ## Z

@@ -60,7 +60,7 @@ The order is deliberate. Each milestone depends on the ones before it. The build
 
 **Goal:** figures derived from the tax, each with the references that explain it.
 
-**Done:** the average tax rate (Durchschnittssteuersatz) and the marginal tax rate (Grenzsteuersatz) in `explain`, the tariff zone (Tarifzone) that a figure falls in, and the citation and archived source of the year's tariff.
+**Done:** the average tax rate (Durchschnittssteuersatz) and the marginal tax rate (Grenzsteuersatz) in `assess`, the tariff zone (Tarifzone) that a figure falls in, and the citation and archived source of the year's tariff.
 
 **Still to do:**
 

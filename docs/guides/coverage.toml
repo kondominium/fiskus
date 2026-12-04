@@ -1,5 +1,5 @@
 # Guide pages and the statute sections each one may cite, by article number (32a for § 32a).
-# scripts/guides/checks.rs enforces: every page is listed, pages cite only their listed sections, listed
+# scripts/guide/checks.rs enforces: every page is listed, pages cite only their listed sections, listed
 # sections are cited in src/ or rules/, and each parameter value appears on the page citing it.
 
 [[chapter]]

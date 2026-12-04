@@ -155,7 +155,7 @@ The solid line is a single filer, and the dashed line is a married couple, both 
 
 Married spouses and registered partners can be assessed jointly (Zusammenveranlagung, [§ 26b EStG](https://www.gesetze-im-internet.de/estg/__26b.html)), and the splitting tariff (Splittingtarif) applies. Or they can be assessed separately (getrennte Veranlagung). Under the conditions of [§ 26 Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__26.html), they choose between the two.
 
-The marginal rate shows the effect best. Splitting halves the income, so a couple's marginal rate is the single filer's rate at half the income. At 61 740 € of combined taxable income, a single filer pays 39.2 % on the next euro. A couple pays the rate of a single filer at 30 870 €, which is 28.5 %.
+The marginal rate shows the effect. Splitting halves the income, so a couple's marginal rate is the single filer's rate at half the income. At 61 740 € of combined taxable income, a single filer pays 39.2 % on the next euro. A couple pays the rate of a single filer at 30 870 €, which is 28.5 %.
 
 The splitting tariff halves the joint taxable income, applies the tariff to that half, and doubles the result. The joint tax is therefore always an even number of euros:
 
@@ -241,7 +241,7 @@ Linear zones have a = 0.
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `tariff_zones` returns the zones of a year with their coefficients, and `explain` returns the zone that applies, with the unrounded tax and the citation of the year's tariff ([Explanations and rates](../usage/README.md#explanations-and-rates)).
+**How fiskus deals with that:** `tariff_zones` returns the zones of a year with their coefficients, `assess` returns the number of the zone that applies, and `explain` returns the zone with the unrounded tax and the citation of the year's tariff ([Rates and explanations](../usage/README.md#rates-and-explanations)).
 
 </div>
 
@@ -292,7 +292,7 @@ For 2026 the surcharge is zero up to a free threshold (Freigrenze) of 20 350 €
 The Solidarity Surcharge Act (Solidaritätszuschlaggesetz 1995, SolZG) sets the rules:
 
 - Below the free threshold of [§ 3 Abs. 3 SolZG](https://www.gesetze-im-internet.de/solzg_1995/__3.html), the surcharge is zero. For 2026 the threshold is 20 350 €, or 40 700 € for joint filers.
-- Above it, the surcharge is 5.5 % of the income tax ([§ 4 SolZG](https://www.gesetze-im-internet.de/solzg_1995/__4.html)).
+- Above it, the surcharge is at most 5.5 % of the income tax ([§ 4 SolZG](https://www.gesetze-im-internet.de/solzg_1995/__4.html)).
 - In the mitigation zone, the surcharge is capped at 11.9 % of the amount by which the income tax exceeds the threshold. This keeps the transition smooth.
 
 The next chart shows the same rules in the marginal rate. The gap between the two lines is the surcharge's effect. The surcharge starts at 74 969 € of taxable income, and the full 5.5 % applies from 116 607 €.
@@ -323,7 +323,7 @@ $$
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `explain` returns `average_rate` and `marginal_rate` as fractions of one, and `solidarity_surcharge` returns the surcharge in cents, or `None` for a year without a threshold ([Explanations and rates](../usage/README.md#explanations-and-rates), [Solidarity surcharge](../usage/README.md#solidarity-surcharge)).
+**How fiskus deals with that:** `assess` returns `average_rate` and `marginal_rate` as fractions of one, and `solidarity_surcharge` returns the surcharge in cents, or `None` for a year without a threshold ([Rates and explanations](../usage/README.md#rates-and-explanations), [Solidarity surcharge](../usage/README.md#solidarity-surcharge)).
 
 </div>
 
@@ -333,13 +333,13 @@ That completes the calculation from the year to the surcharge. Not everything in
 
 fiskus is not finished. It computes income tax from taxable income, and it leaves out the parts of the law that come before taxable income and the amounts that change the tax later. Not yet in fiskus:
 
-- Allowances (Freibeträge) and special expenses (Sonderausgaben), which make up total income and taxable income.
+- Allowances (Freibeträge) and special expenses (Sonderausgaben), which are subtracted from total income to reach taxable income.
 - Child allowances and child benefit (Kindergeld).
-- Parental allowance (Elterngeld), which is not taxable income but can raise the rate on taxable income through the progression reservation (Progressionsvorbehalt). Its rules are in the [Federal Parental Allowance Act](https://www.gesetze-im-internet.de/beeg/__2.html).
+- Parental allowance (Elterngeld), which is not taxable income but can raise the rate on taxable income through the progression reservation (Progressionsvorbehalt). Its rules are in the [Parental Allowance Act (Bundeselterngeld- und Elternzeitgesetz, BEEG)](https://www.gesetze-im-internet.de/beeg/__2.html).
 - Real estate depreciation (Immobilien-AfA).
 - Church tax (Kirchensteuer), which each state sets.
 
-fiskus will keep providing more value over time. It will first focus on keeping the engine tight and on building the agentic factory, a framework that builds trust in what it does. It will release a new tax year automatically each year, and walk toward covering more of the law. Contributions are welcome!
+New tax years and more of the law are added as the code grows. Contributions are welcome!
 
 ## How fiskus thinks about the numbers
 
@@ -381,7 +381,7 @@ The last section shows how fiskus turns these rules into code. Each box links ba
 
 {{#include assets/callouts/code.svg}}
 
-**Code references:** `assess` returns the income tax, `explain` returns the steps and the rates, and `basic_allowance_eur` and `tariff_zones` return the parameters. See [Quick start](../usage/README.md#quick-start) and [Explanations and rates](../usage/README.md#explanations-and-rates).
+**Code references:** `assess` returns the income tax and the rates, `explain` returns the steps, and `basic_allowance_eur` and `tariff_zones` return the parameters. See [Quick start](../usage/README.md#quick-start) and [Rates and explanations](../usage/README.md#rates-and-explanations).
 
 </div>
 

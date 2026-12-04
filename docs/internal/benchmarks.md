@@ -12,7 +12,7 @@ For how correctness is checked, see [How fiskus is tested](testing/README.md).
 
 **In theory.** A single timing is noisy. A benchmark repeats the call, measures the spread of the results, and reports a figure with its uncertainty. The compiler can also remove work it sees is unused, so the inputs and outputs are passed through a special function that tells the compiler to keep them. Without that, a benchmark can measure nothing at all.
 
-**In practice.** Inputs come from the statute boundaries and from values inside each zone, not from fiskus's own outputs. The inputs stay fixed, so each run is comparable with the last one. Cases are grouped under the public function they measure.
+**In practice.** Inputs come from the statute boundaries and from the zone starts of each year, not from fiskus's own outputs. The inputs stay fixed, so each run is comparable with the last one. Cases are grouped under the public function they measure.
 
 ## Why measure over time
 
@@ -26,21 +26,22 @@ A scheduled CI run executes the same benchmark every night on GitHub's Linux and
 
 ## Coverage today
 
-fiskus benchmarks the calculation paths that users call: `assess` and `explain` for every listed year, both filing statuses and the inputs that matter for the tariff, the solidarity surcharge, and the error path for a negative income. The inputs come from the rule data, so a new year is benchmarked without an edit: the zero-tax point, the allowance, twice the allowance, and every zone start of that year. Each figure says which inputs it uses.
+fiskus benchmarks the calculation paths that users call: `assess` and `explain` for every listed year, both filing statuses and the inputs that matter for the tariff, the text of an explanation (`explain_text`, `explain` rendered with `Display`), the solidarity surcharge, and the error path for a negative income. The inputs come from the rule data, so a new year is benchmarked without an edit: the zero-tax point, the allowance, twice the allowance, and every zone start of that year. Each figure says which inputs it uses.
 
 ## Current figures
 
-Measured on 2026-12-04 on an Apple M2 Pro (12 cores, 32 GB memory, macOS 26.6.2) with Rust 1.100.0, using one thread and a release build. The batch of `assess` and `explain` covers 322 calls: for every listed year, the incomes 0, the allowance and twice the allowance, and each zone start, for single and joint filing.
+Measured on 2026-12-05 on an Apple M2 Pro (12 cores, 32 GB memory, macOS 26.6.2) with Rust 1.100.0, using one thread and a release build. The batch of `assess`, `explain` and `explain_text` covers 328 calls: for every listed year, the incomes 0, the allowance and twice the allowance, and each zone start, for single and joint filing. The solidarity surcharge batch covers 184 calls, one for each zone start of each year and filing.
 
-40M+ tax calculations per second on 1 thread under 60 MB peak RSS. (Apple M2 Pro)
+The "before" column is `origin/main` before the split of `assess` and `explain`, measured in the same session. The "after" column is this change. The `assess` difference is within the run-to-run spread of the benchmark.
 
-| Case | Calls per second | Notes |
-|---|---|---|
-| `assess`, every listed year and zone boundary | about 44 million | 322 calls per batch |
-| `explain`, same inputs | about 49 million | 322 calls per batch, with the rates and the citation |
-| `solidarity_surcharge`, year and filing at each zone start | about 446 million | 178 calls per batch: 89 zone starts, for both filings. The years without a threshold return `None` at once |
-| `assess`, negative income (error path) | about 273 million | One call per batch |
-| Peak memory footprint while the benchmark ran | about 59 MB | Max RSS of the benchmark process, measured on macOS |
+| Case | Before | After | Notes |
+|---|---|---|---|
+| `assess`, every listed year and zone boundary | about 43 million | about 45 million | 328 calls per batch. Now also returns the rates and the zone number |
+| `explain`, same inputs | about 48 million | about 74 million | 328 calls per batch. Returns the steps only, without the tax or the rates |
+| `explain_text`, `explain` rendered with `Display` | not measured | about 2 million | 328 calls per batch: about 0.5 µs for each explanation text. Paid only when the text is formatted |
+| `solidarity_surcharge`, year and filing at each zone start | about 453 million | about 449 million | 184 calls per batch: 92 zone starts, for both filings. The years without a threshold return `None` at once |
+| `assess`, negative income (error path) | about 277 million | about 226 million | One call per batch. About 0.8 ns more per call, the cost of a larger result |
+| Peak memory footprint while the benchmark ran | about 59 MB | about 59 MB | Max RSS of the benchmark process, measured on macOS |
 
 ## What the figures do not say
 
@@ -56,7 +57,7 @@ fiskus must keep its performance steady while it grows. Each new zone, filing pa
 
 The benchmark will keep running over time, add the new paths as they land, and record each change in the figures. Additions and removals can then be checked against the numbers that came before them.
 
-Linux and macOS figures are recorded by the nightly run. Windows figures are planned. Getting Windows figures right takes more work, because the machines, the memory measurements and the tooling differ. They will be added carefully rather than rushed.
+Linux and macOS figures are recorded by the nightly run. Windows figures are not yet in fiskus. Getting Windows figures right takes more work, because the machines, the memory measurements and the tooling differ. They will be added carefully rather than rushed.
 
 ## Further reading
 

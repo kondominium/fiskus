@@ -37,3 +37,4 @@
 - [Guide](contributing/guide.md)
 - [Language](contributing/language.md)
 - [Design](contributing/design.md)
+- [Releasing](contributing/releasing.md)

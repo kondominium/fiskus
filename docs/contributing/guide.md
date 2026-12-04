@@ -7,7 +7,7 @@ The guide in `docs/guides/` explains how fiskus calculates income tax, one step 
 - The guide describes only what fiskus implements. Steps that are not implemented appear only in the map on the overview page, marked "not yet in fiskus".
 - A page cites a statute section only if `docs/guides/coverage.toml` lists it for that page, and the code cites the section in `src/` or `rules/`.
 - Figures on a page match the parameters in `rules/`. The guide tests check this.
-- No placeholder pages. The roadmap lives in issues and code.
+- No placeholder pages. Work that is not yet in fiskus is listed in the issues and the code.
 
 ## Every change
 

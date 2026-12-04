@@ -250,13 +250,13 @@ fn rate_steps() -> Result<String> {
     let mut steps: Vec<(i128, i128, f64)> = Vec::new();
     for start in (0..max_income / band).map(|index| index * band) {
         let middle = start + band / 2;
-        let explanation = explain(year, &unit(FilingStatus::Single, Cents::from_euros(middle)))?;
-        steps.push((start, start + band, explanation.marginal_rate));
+        let assessment = assess(year, &unit(FilingStatus::Single, Cents::from_euros(middle)))?;
+        steps.push((start, start + band, assessment.marginal_rate));
     }
     let average = income_range(max_income)
         .map(|euros| {
-            explain(year, &unit(FilingStatus::Single, Cents::from_euros(euros)))
-                .map(|explanation| (euros, explanation.average_rate))
+            assess(year, &unit(FilingStatus::Single, Cents::from_euros(euros)))
+                .map(|assessment| (euros, assessment.average_rate))
         })
         .collect::<std::result::Result<Vec<_>, Error>>()?;
     let max_rate = steps.iter().map(|&(_, _, rate)| rate).fold(0.0, f64::max);
@@ -367,8 +367,8 @@ fn tariff_rates() -> Result<String> {
     let max_income = basic_allowance_eur(year) * 10;
     let points = income_range(max_income)
         .map(|euros| {
-            explain(year, &unit(FilingStatus::Single, Cents::from_euros(euros)))
-                .map(|explanation| (euros, explanation.average_rate, explanation.marginal_rate))
+            assess(year, &unit(FilingStatus::Single, Cents::from_euros(euros)))
+                .map(|assessment| (euros, assessment.average_rate, assessment.marginal_rate))
         })
         .collect::<std::result::Result<Vec<_>, Error>>()?;
     let max_rate = points
@@ -468,11 +468,11 @@ fn progressive_rates() -> Result<String> {
     let rates = tariff_zones(year)
         .into_iter()
         .map(|zone| {
-            explain(
+            assess(
                 year,
                 &unit(FilingStatus::Single, Cents::from_euros(zone.from_eur)),
             )
-            .map(|explanation| (zone.number, explanation.marginal_rate))
+            .map(|assessment| (zone.number, assessment.marginal_rate))
         })
         .collect::<std::result::Result<Vec<_>, Error>>()?;
     let top = rates.iter().map(|&(_, rate)| rate).fold(0.0, f64::max);
@@ -807,13 +807,12 @@ fn marginal_rate_with_solidarity() -> Result<String> {
     let max_income = 300_000;
     let points = income_range(max_income)
         .map(|income| {
-            let explanation =
-                explain(year, &unit(FilingStatus::Single, Cents::from_euros(income)))?;
-            let slope = solidarity_slope(year, explanation.income_tax_eur)?;
+            let assessment = assess(year, &unit(FilingStatus::Single, Cents::from_euros(income)))?;
+            let slope = solidarity_slope(year, assessment.income_tax.whole_euros())?;
             Ok((
                 income,
-                explanation.marginal_rate,
-                explanation.marginal_rate * (1.0 + slope),
+                assessment.marginal_rate,
+                assessment.marginal_rate * (1.0 + slope),
             ))
         })
         .collect::<Result<Vec<_>>>()?;
@@ -929,14 +928,14 @@ fn tax_by_income_table() -> Result<String> {
     for euros in [
         1, 10_000, 20_000, 30_000, 50_000, 100_000, 150_000, 200_000, 250_000, 300_000,
     ] {
-        let explanation = explain(year, &unit(FilingStatus::Single, Cents::from_euros(euros)))?;
+        let assessment = assess(year, &unit(FilingStatus::Single, Cents::from_euros(euros)))?;
         let _ = writeln!(
             out,
             "| {} | {} | {:.1} % | {:.1} % |",
             group(euros),
-            group(explanation.income_tax_eur),
-            explanation.average_rate * 100.0,
-            explanation.marginal_rate * 100.0,
+            group(assessment.income_tax.whole_euros()),
+            assessment.average_rate * 100.0,
+            assessment.marginal_rate * 100.0,
         );
     }
     Ok(out)

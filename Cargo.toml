@@ -72,6 +72,14 @@ name = "guide_charts"
 path = "scripts/guide/charts.rs"
 
 [[example]]
+name = "income_tax"
+path = "examples/income_tax.rs"
+
+[[example]]
+name = "explain_tax"
+path = "examples/explain_tax.rs"
+
+[[example]]
 name = "conformance_points"
 path = "scripts/conformance/points.rs"
 

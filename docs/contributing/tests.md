@@ -82,7 +82,7 @@ assert_eq!(assess(year, &joint(2_471_200)).unwrap().income_tax, Cents::from_euro
 
 ## Benchmarks
 
-Benchmarks in `benches/` measure the calculation path for speed. They assert nothing and do not gate a change. The `nightly` workflow runs them and writes the throughput to the job summary. The published figures and the reasons for them are in [Benchmarks](../internal/benchmarks.md).
+Benchmarks in `scripts/bench/tariff.rs`, registered as the `tariff` bench in `Cargo.toml`, measure the calculation path for speed. They assert nothing and do not gate a change. The `nightly` workflow runs them and writes the throughput to the job summary. The published figures and the reasons for them are in [Benchmarks](../internal/benchmarks.md).
 
 ### When to add one
 
@@ -94,7 +94,7 @@ Benchmarks in `benches/` measure the calculation path for speed. They assert not
 | Docs, guide, error text or tooling | No |
 | Private helper | No. Benchmark the public call that uses it |
 | Optimisation with no measured problem | No. Measure first |
-| Timings in CI | No. Shared runners are too noisy and a timing gate would flake |
+| Timings as a CI gate | No. Shared runners are too noisy and a timing gate would flake. The nightly timings are recorded, not gated |
 
 ### How to write one
 
@@ -108,5 +108,5 @@ Benchmarks in `benches/` measure the calculation path for speed. They assert not
 ### Running and recording
 
 - `make bench` writes the criterion report to `target/criterion`. Criterion prints the change against the last run, so compare before and after a hot-path change.
-- A change that moves the hot path also updates the figures in `docs/internal/benchmarks.md` and the Performance section of `README.md`. The two must agree.
-- Peak memory uses macOS `time -l`. Build the bench binary with `mise exec -- cargo bench --bench tariff --no-run`. The last line of that output names the executable. Run `/usr/bin/time -l <executable> --bench --profile-time 10` and read the **peak memory footprint** line. Do not publish the **maximum resident set size** line, since it counts shared system libraries.
+- A change that moves the hot path also updates the figures in `docs/internal/benchmarks.md` and the performance figure in the `README.md` tagline. The two must agree.
+- Peak memory is the maximum resident set size of the benchmark process, as `scripts/bench/run.sh` records it. On macOS that count includes shared system libraries, so it is an upper bound. Build the bench binary with `mise exec -- cargo bench --bench tariff --no-run`. The last line of that output names the executable. Run `/usr/bin/time -l <executable> --bench --profile-time 10` and read the **peak memory footprint** line. Do not publish the **maximum resident set size** line, since it counts shared system libraries.

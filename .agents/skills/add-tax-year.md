@@ -70,10 +70,10 @@ Rules:
 
    Repeat `[[zone]]` for each zone. Quadratic zones use `step_eur = 10000`, linear zones use `step_eur = 1` with `quadratic_h = 0`. A year without a sourced tariff has `[basic_allowance]` only, with no `[source]` and no `[[zone]]`.
 2. `build.rs`: add `Y` to `YEARS`. Keep the list in order.
-3. `src/year.rs`: add the `Y<Y>` variant with its doc comment, its entry in `ALL` (update the array length), a `year()` arm, and a `from_year()` arm.
+3. `src/year.rs`: add the `Y<Y>` variant with its doc comment, its entry in `ALL` (update the array length), and a `year()` arm. `from_year` searches `ALL`, so it needs no arm.
 4. `src/params.rs`: nothing. `for_year` and `tariff_for` are generated from `YEARS`.
 5. `src/tariff.rs` and `scripts/tests/public_api.rs`: nothing. The tests read the year list and the rule data, and run for every listed year. Do not add fixed figures for the year here. They belong to the conformance layer.
-6. `examples/`, `benches/` and `scripts/guide/charts.rs`: nothing. They use the latest listed year, so the new year is picked up.
+6. `examples/`, `scripts/bench/tariff.rs` and `scripts/guide/charts.rs`: nothing. They use the latest listed year, so the new year is picked up.
 7. `docs/formulas/`: nothing. The formula pages hold formulas and point to `rules/`, with no per-year table.
 8. Docs, see step 4. The solidarity thresholds show in `docs/formulas/solidarity-surcharge.md` and in the references table.
 
@@ -84,9 +84,9 @@ The build fails on a missing `[source]` for a year with zones, a first zone that
 Update the range only where a page claims it. Do not copy the range from this file. Read it from the code (step 0), then update:
 
 - `README.md` and `docs/README.md`: the implemented range.
-- `docs/roadmap.md`: the range in the intro, and the "Done" paragraph of milestone 4.
-- `docs/guides/README.md`: the range and the `TaxYear` variants.
-- `docs/guides/README.md`: only if the zero-tax figures change, which they do for a new basic allowance. Recompute them from the code and check the page against `make charts`.
+- `docs/roadmap.md`: only if it names the new year.
+- `docs/guides/how-income-taxes-are-calculated-in-germany.md`: the range and the `TaxYear` variants.
+- `docs/guides/how-income-taxes-are-calculated-in-germany.md`: only if the zero-tax figures change, which they do for a new basic allowance. Recompute them from the code and check the page against `make charts`.
 - `docs/guides/glossary.md`: register every new German term before a page uses it, under its first letter.
 - `docs/guides/coverage.toml`: if a guide page cites a new `§`, list it for that page.
 - `docs/usage/README.md`: the range, and the example values.
@@ -104,16 +104,16 @@ Writing rules from `docs/contributing/language.md`:
 ## 5. Review end to end
 
 - Read each source PDF and confirm the basic allowance, each zone's formula and the zone limits.
-- Confirm each `reference` is the GitHub main-branch link form, and that its file name is in `docs/references/`, with its sha256 in the README. `parameter_references_exist` checks both.
+- Confirm each `reference` is the GitHub main-branch link form, and that its file name is in `docs/references/`, with its sha256 in the README. `parameter_references_exist` checks the link form and the file name. Check the sha256 in `docs/references/README.md` by hand.
 - Build the crate's package list (`cargo package --list`). `rules/<Y>.toml` must appear. `docs/references/` is not packaged, and `build.rs` does not read it, so it can stay out of the package.
 - Grep for stale strings across the docs: `one variant`, `parameters/`, `OutsideImplementedRange` where the text says it is the zone limit, and `basic allowance zone` where the tariff is meant.
 
 ## 6. Test end to end
 
-Run `make gates` (lint, test-all, test-coverage, docs). All must pass. Check these in particular:
+Run `make gates` (lint, test-all, test-coverage, docs, package-check). All must pass. Check these in particular:
 
 - `make lint`: rustfmt and clippy with warnings denied.
-- `make test-unit`: the property tests over `TaxYear::ALL`, and `every_year_is_zero_up_to_its_basic_allowance` and `every_zone_joins_the_previous_one_within_one_euro`.
+- `make test-unit`: the property tests over `TaxYear::ALL`, and `every_year_is_zero_up_to_its_basic_allowance` and `every_zone_joins_the_previous_one`.
 - `make test-api`: `listed_years_are_contiguous_and_round_trip` and `years_outside_the_listed_range_are_not_supported`.
 - `make test-proofs`: the Kani harnesses pass. The tariff harness is bounded to 10^12 euros.
 - `make test-all` runs the guide checks: `parameter_references_exist`, `parameter_values_appear_on_the_page_that_cites_them`, the chart drift check and the chapter checks. The guide checks must actually read the rules. If a check reports zero parameters, it is broken, not passing.

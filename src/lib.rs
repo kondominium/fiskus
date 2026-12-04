@@ -1,3 +1,5 @@
+// Disclaimer: independent reference engine, not official BMF or ELSTER software, not tax advice.
+// Haftungsausschluss: unabhängige Referenzimplementierung, keine offizielle Software des BMF oder von ELSTER, keine Steuerberatung.
 //! # fiskus
 //!
 //! Independent reference engine for German income tax (Einkommensteuer).

@@ -1,13 +1,19 @@
 // Disclaimer: independent reference engine, not official BMF or ELSTER software, not tax advice.
 // Haftungsausschluss: unabhängige Referenzimplementierung, keine offizielle Software des BMF oder von ELSTER, keine Steuerberatung.
+use std::fmt;
+
 use crate::params::{self, Zone};
 use crate::{Assessment, Cents, Error, FilingStatus, FilingUnit, TaxYear};
 
-/// Assesses income tax for one filing unit in `year`.
+/// Assesses income tax for one filing unit in `year`: the tax to pay, the rates and the zone.
 ///
 /// Taxable income is given in cents and rounded down to whole euros before the tariff applies.
 /// The tax is always a whole number of euros, in cents. Joint filers are taxed on half of their
-/// income and the result is doubled (§ 32a Abs. 5 EStG).
+/// income and the result is doubled (§ 32a Abs. 5 EStG). The rates are ratios of one, and they
+/// are computed from the tax; they never feed back into it.
+///
+/// [`explain`] returns the steps behind the same tax, for the text of the calculation. Both calls
+/// run the same core calculation. The measured speed of each is in the benchmarks.
 ///
 /// # Errors
 ///
@@ -27,19 +33,25 @@ use crate::{Assessment, Cents, Error, FilingStatus, FilingUnit, TaxYear};
 /// };
 /// let assessment = assess(year, &unit).unwrap();
 /// assert_eq!(assessment.income_tax, Cents::new(0));
+/// assert_eq!(assessment.average_rate, 0.0);
 /// ```
 pub fn assess(year: TaxYear, unit: &FilingUnit) -> Result<Assessment, Error> {
-    explain(year, unit).map(|explanation| Assessment {
-        taxable_income: Cents::from_euros(explanation.taxable_income_eur),
-        income_tax: Cents::from_euros(explanation.income_tax_eur),
+    let calculation = calculate(year, unit)?;
+    Ok(Assessment {
+        taxable_income: Cents::from_euros(calculation.taxable_income_eur),
+        income_tax: Cents::from_euros(calculation.income_tax_eur),
+        average_rate: ratio(calculation.income_tax_eur, calculation.taxable_income_eur),
+        marginal_rate: calculation.marginal_rate(),
+        zone_number: calculation.zone().map(|(index, _)| zone_number(index)),
     })
 }
 
-/// Explains how the income tax for one filing unit in `year` is computed.
+/// Explains how the income tax for one filing unit in `year` is computed: the basis, the zone,
+/// the unrounded tax and the citation of the year's tariff.
 ///
-/// The result has the same tax as [`assess`], plus the zone used, the unrounded tax, the rates,
-/// and the citation of the year's tariff. Amounts are whole euros. `unrounded_basis_tax` is a
-/// fraction of euros, before the tax is rounded down.
+/// It does not repeat the tax or the rates. [`assess`] returns those, and it fails on the same inputs. Amounts are whole euros. `unrounded_basis_tax` is a
+/// fraction of euros, before the tax is rounded down. [`Explanation`] implements `Display`, which
+/// writes the steps as text, and formatting costs nothing unless it is called.
 ///
 /// # Errors
 ///
@@ -48,7 +60,7 @@ pub fn assess(year: TaxYear, unit: &FilingUnit) -> Result<Assessment, Error> {
 /// # Examples
 ///
 /// ```
-/// use fiskus::{assess, explain, Cents, FilingStatus, FilingUnit, TaxYear};
+/// use fiskus::{explain, Cents, FilingStatus, FilingUnit, TaxYear};
 ///
 /// let year = *TaxYear::ALL.last().unwrap();
 /// let unit = FilingUnit {
@@ -56,38 +68,74 @@ pub fn assess(year: TaxYear, unit: &FilingUnit) -> Result<Assessment, Error> {
 ///     taxable_income: Cents::from_euros(1_000_000),
 /// };
 /// let explanation = explain(year, &unit).unwrap();
-/// assert_eq!(explanation.income_tax_eur, assess(year, &unit).unwrap().income_tax.whole_euros());
-/// assert!(explanation.marginal_rate < 1.0);
+/// assert!(explanation.zone.is_some());
+/// assert!(explanation.to_string().contains("rounded down"));
 /// ```
 pub fn explain(year: TaxYear, unit: &FilingUnit) -> Result<Explanation, Error> {
-    let taxable_income_eur = taxable_euros(unit.taxable_income)?;
-    let outside = Error::OutsideImplementedRange { taxable_income_eur };
-    let allowance_eur = basic_allowance_eur(year);
-    let zones = params::tariff_for(year);
-    let basis_eur = filing_basis_eur(unit.filing, taxable_income_eur);
-    let table = params::table_step_for(year);
-    let basis = basis_tax(zones, allowance_eur, table, basis_eur).ok_or_else(|| outside.clone())?;
-    let income_tax_eur = income_tax_eur(unit.filing, basis.tax_eur).ok_or(outside)?;
-
+    let calculation = calculate(year, unit)?;
     Ok(Explanation {
         year,
         filing: unit.filing,
+        basis_eur: calculation.basis_eur,
+        tariff_basis_eur: calculation.basis.tariff_basis_eur,
+        basic_allowance_eur: calculation.allowance_eur,
+        zone: calculation
+            .zone()
+            .map(|(index, zone)| zone_step(index, zone)),
+        unrounded_basis_tax: calculation.basis.unrounded,
+        basis_tax_eur: calculation.basis.tax_eur,
+        source: params::tariff_source_for(year).map(Source::from),
+    })
+}
+
+/// The steps of one assessment. [`assess`] and [`explain`] both shape it, so they cannot disagree
+/// about the tax.
+#[derive(Debug, Clone, Copy)]
+struct Calculation {
+    taxable_income_eur: i128,
+    basis_eur: i128,
+    allowance_eur: i128,
+    zones: &'static [Zone],
+    basis: BasisTax,
+    income_tax_eur: i128,
+}
+
+impl Calculation {
+    /// The zone that applies, with its index, or `None` in the zero zone.
+    fn zone(&self) -> Option<(usize, &'static Zone)> {
+        self.basis
+            .zone
+            .and_then(|index| self.zones.get(index).map(|zone| (index, zone)))
+    }
+
+    fn marginal_rate(&self) -> f64 {
+        self.zone().map_or(0.0, |(_, zone)| {
+            marginal_rate(zone, self.basis.tariff_basis_eur)
+        })
+    }
+}
+
+fn calculate(year: TaxYear, unit: &FilingUnit) -> Result<Calculation, Error> {
+    let taxable_income_eur = taxable_euros(unit.taxable_income)?;
+    let outside = || Error::OutsideImplementedRange { taxable_income_eur };
+    let allowance_eur = basic_allowance_eur(year);
+    let zones = params::tariff_for(year);
+    let basis_eur = filing_basis_eur(unit.filing, taxable_income_eur);
+    let basis = basis_tax(
+        zones,
+        allowance_eur,
+        params::table_step_for(year),
+        basis_eur,
+    )
+    .ok_or_else(outside)?;
+    let income_tax_eur = income_tax_eur(unit.filing, basis.tax_eur).ok_or_else(outside)?;
+    Ok(Calculation {
         taxable_income_eur,
         basis_eur,
-        tariff_basis_eur: basis.tariff_basis_eur,
-        basic_allowance_eur: allowance_eur,
-        zone: basis
-            .zone
-            .and_then(|index| zones.get(index).map(|zone| zone_step(index, zone))),
-        unrounded_basis_tax: basis.unrounded,
-        basis_tax_eur: basis.tax_eur,
+        allowance_eur,
+        zones,
+        basis,
         income_tax_eur,
-        average_rate: ratio(income_tax_eur, taxable_income_eur),
-        marginal_rate: basis
-            .zone
-            .and_then(|index| zones.get(index))
-            .map_or(0.0, |zone| marginal_rate(zone, basis.tariff_basis_eur)),
-        source: params::tariff_source_for(year).map(Source::from),
     })
 }
 
@@ -134,18 +182,19 @@ pub fn basic_allowance_eur(year: TaxYear) -> i128 {
     params::for_year(year).basic_allowance.value_eur
 }
 
-/// Income tax with its steps: the zone, the unrounded tax, the rates and the citation.
+/// The steps of the income tax: the basis, the zone, the unrounded tax and the citation.
 ///
-/// Returned by [`explain`]. Amounts are whole euros. `unrounded_basis_tax` is the tax on the
-/// basis before rounding down, and `income_tax_eur` is the tax for the filing unit.
+/// Returned by [`explain`]. It holds no income tax and no rates, which [`assess`] returns. Amounts are
+/// whole euros. `unrounded_basis_tax` is the tax on the basis before rounding down, and
+/// `basis_tax_eur` is that tax rounded down. A joint filing doubles the tax on the basis in `assess`, not `basis_tax_eur`.
+///
+/// `Display` writes the steps as text, one line each.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Explanation {
     /// Assessment year.
     pub year: TaxYear,
     /// Filing status the tax was computed for.
     pub filing: FilingStatus,
-    /// Taxable income (zvE) in whole euros, rounded down from cents.
-    pub taxable_income_eur: i128,
     /// Basis for the tariff: the taxable income for single filers, half of it for joint filers.
     pub basis_eur: i128,
     /// Basis the zone formula uses: `basis_eur` after the § 32a Abs. 2 table step. Equal to `basis_eur`
@@ -159,14 +208,74 @@ pub struct Explanation {
     pub unrounded_basis_tax: Fraction,
     /// Tax on the basis, rounded down to whole euros.
     pub basis_tax_eur: i128,
-    /// Income tax of the filing unit, in whole euros.
-    pub income_tax_eur: i128,
-    /// Average tax rate: income tax divided by taxable income, `0.0` for zero income.
-    pub average_rate: f64,
-    /// Marginal tax rate: the tax on the next euro of taxable income, from the zone's derivative.
-    pub marginal_rate: f64,
     /// Where the year's tariff comes from. `None` for a year without tariff zones.
     pub source: Option<Source>,
+}
+
+impl fmt::Display for Explanation {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let filing = match self.filing {
+            FilingStatus::Single => "single",
+            FilingStatus::Joint => "joint",
+        };
+        writeln!(f, "VZ {}, {filing} filing", self.year.year())?;
+        writeln!(f, "basis: {} EUR", self.basis_eur)?;
+        if self.tariff_basis_eur != self.basis_eur {
+            writeln!(
+                f,
+                "basis after the table step (§ 32a Abs. 2 EStG): {} EUR",
+                self.tariff_basis_eur
+            )?;
+        }
+        writeln!(
+            f,
+            "basic allowance (Grundfreibetrag): {} EUR",
+            self.basic_allowance_eur
+        )?;
+        match self.zone {
+            None => writeln!(f, "zone: zero zone, the basis is at or below the allowance")?,
+            Some(zone) => writeln!(
+                f,
+                "zone {}: from {} EUR, base {} EUR, step {} EUR, coefficients {}, {}, {} (hundredths of a euro)",
+                zone.number,
+                zone.from_eur,
+                zone.base_eur,
+                zone.step_eur,
+                zone.quadratic_h,
+                zone.linear_h,
+                zone.constant_h,
+            )?,
+        }
+        write!(f, "unrounded tax: ")?;
+        write_fraction_euros(f, self.unrounded_basis_tax)?;
+        writeln!(f, " EUR")?;
+        writeln!(
+            f,
+            "tax on the basis, rounded down: {} EUR",
+            self.basis_tax_eur
+        )?;
+        if self.filing == FilingStatus::Joint {
+            writeln!(f, "joint filing doubles that tax (§ 32a Abs. 5 EStG)")?;
+        }
+        if let Some(source) = self.source {
+            writeln!(f, "source: {} ({})", source.citation, source.reference)?;
+        }
+        Ok(())
+    }
+}
+
+/// Writes a fraction of euros with two decimals, rounded down. Falls back to `numerator/denominator`
+/// if the cents do not fit in `i128`.
+fn write_fraction_euros(f: &mut fmt::Formatter<'_>, fraction: Fraction) -> fmt::Result {
+    let cents = fraction
+        .numerator
+        .checked_rem_euclid(fraction.denominator)
+        .and_then(|rest| rest.checked_mul(100))
+        .and_then(|scaled| scaled.checked_div(fraction.denominator));
+    match cents {
+        Some(cents) => write!(f, "{}.{cents:02}", fraction.floor()),
+        None => write!(f, "{}/{}", fraction.numerator, fraction.denominator),
+    }
 }
 
 /// One progressive zone of the tariff.
@@ -239,7 +348,7 @@ impl From<&params::Source> for Source {
 }
 
 /// The tariff steps for one basis: the zone (`None` in the zero zone), the unrounded tax, and the
-/// rounded tax. Shared by [`explain`] and [`assess`], so they cannot disagree.
+/// rounded tax. Computed once, in [`calculate`], for both [`explain`] and [`assess`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct BasisTax {
     zone: Option<usize>,
@@ -338,10 +447,14 @@ fn zone_fraction(zone: &Zone, basis_eur: i128) -> Option<Fraction> {
     })
 }
 
+fn zone_number(index: usize) -> u8 {
+    // Zones per year are few, so the fallback is never taken.
+    u8::try_from(index + 2).unwrap_or(u8::MAX)
+}
+
 fn zone_step(index: usize, zone: &Zone) -> ZoneStep {
     ZoneStep {
-        // Zones per year are few, so the fallback is never taken.
-        number: u8::try_from(index + 2).unwrap_or(u8::MAX),
+        number: zone_number(index),
         from_eur: zone.from_eur,
         base_eur: zone.base_eur,
         step_eur: zone.step_eur,
@@ -793,17 +906,20 @@ mod tests {
             prop_assert_eq!(result.income_tax, Cents::new(0));
         }
 
-        // The explanation and the assessment agree, and the unrounded tax floors to the rounded one.
+        // The explanation and the assessment agree on the zone and the tax, and the unrounded tax floors to the rounded one.
         #[test]
         fn explanation_agrees_with_the_assessment(index in year_index(), euros in 0..2_000_000i128, joint_filing in any::<bool>()) {
             let year = TaxYear::ALL[index];
             prop_assume!(!tariff_zones(year).is_empty());
             let unit = if joint_filing { Unit::joint(euros * 100) } else { Unit::single(euros * 100) };
             let explanation = explain(year, &unit).unwrap();
-            prop_assert_eq!(Cents::from_euros(explanation.income_tax_eur), assess(year, &unit).unwrap().income_tax);
+            let assessment = assess(year, &unit).unwrap();
+            let doubling = if joint_filing { 2 } else { 1 };
+            prop_assert_eq!(assessment.income_tax, Cents::from_euros(doubling * explanation.basis_tax_eur));
+            prop_assert_eq!(assessment.zone_number, explanation.zone.map(|zone| zone.number));
             prop_assert_eq!(explanation.unrounded_basis_tax.floor(), explanation.basis_tax_eur);
-            prop_assert!(explanation.marginal_rate.is_finite() && (0.0..1.0).contains(&explanation.marginal_rate));
-            prop_assert!(explanation.average_rate.is_finite() && (0.0..1.0).contains(&explanation.average_rate));
+            prop_assert!(assessment.marginal_rate.is_finite() && (0.0..1.0).contains(&assessment.marginal_rate));
+            prop_assert!(assessment.average_rate.is_finite() && (0.0..1.0).contains(&assessment.average_rate));
         }
 
         // Any i128 cents value, single or joint, in any year, returns Ok or Err and never panics.
@@ -853,9 +969,10 @@ mod tests {
     fn zero_zone_has_zero_rates() {
         for year in TaxYear::ALL {
             let allowance = basic_allowance_eur(year);
-            let explanation = explain(year, &Unit::single(allowance * 100)).unwrap();
-            assert_eq!(explanation.marginal_rate, 0.0, "{year:?}");
-            assert_eq!(explanation.average_rate, 0.0, "{year:?}");
+            let assessment = assess(year, &Unit::single(allowance * 100)).unwrap();
+            assert_eq!(assessment.marginal_rate, 0.0, "{year:?}");
+            assert_eq!(assessment.average_rate, 0.0, "{year:?}");
+            assert_eq!(assessment.zone_number, None, "{year:?}");
         }
     }
 
@@ -871,9 +988,10 @@ mod tests {
             let at = |e: i128| explain(year, &Unit::single(e * 100)).unwrap();
             let (below, here, above) = (at(euros - width), at(euros), at(euros + width));
             prop_assume!(below.zone == here.zone && here.zone == above.zone && here.zone.is_some());
+            let marginal = assess(year, &Unit::single(euros * 100)).unwrap().marginal_rate;
             let unrounded = |e: &Explanation| e.unrounded_basis_tax.numerator as f64 / e.unrounded_basis_tax.denominator as f64;
             let central = (unrounded(&above) - unrounded(&below)) / (2.0 * width as f64);
-            prop_assert!((central - here.marginal_rate).abs() < 1e-8, "{year:?} at {euros}: {central} vs {}", here.marginal_rate);
+            prop_assert!((central - marginal).abs() < 1e-8, "{year:?} at {euros}: {central} vs {marginal}");
         }
 
         // A joint filer's marginal rate is the single filer's rate on half the income.
@@ -881,8 +999,8 @@ mod tests {
         fn joint_marginal_rate_is_the_single_rate_on_half_the_income(index in year_index(), euros in 0..2_000_000i128) {
             let year = TaxYear::ALL[index];
             prop_assume!(!tariff_zones(year).is_empty());
-            let joint = explain(year, &Unit::joint(euros * 100)).unwrap();
-            let single = explain(year, &Unit::single((euros / 2) * 100)).unwrap();
+            let joint = assess(year, &Unit::joint(euros * 100)).unwrap();
+            let single = assess(year, &Unit::single((euros / 2) * 100)).unwrap();
             prop_assert_eq!(joint.marginal_rate, single.marginal_rate);
         }
 
@@ -892,9 +1010,9 @@ mod tests {
             let year = TaxYear::ALL[index];
             prop_assume!(!tariff_zones(year).is_empty());
             let unit = if joint_filing { Unit::joint(euros * 100) } else { Unit::single(euros * 100) };
-            let explanation = explain(year, &unit).unwrap();
-            let expected = explanation.income_tax_eur as f64 / explanation.taxable_income_eur as f64;
-            prop_assert!((explanation.average_rate - expected).abs() < 1e-12);
+            let assessment = assess(year, &unit).unwrap();
+            let expected = assessment.income_tax.whole_euros() as f64 / assessment.taxable_income.whole_euros() as f64;
+            prop_assert!((assessment.average_rate - expected).abs() < 1e-12);
         }
     }
 

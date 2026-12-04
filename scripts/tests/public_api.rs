@@ -78,11 +78,52 @@ fn explanation_and_assessment_agree() {
         let explanation = explain(year, &unit).unwrap();
         let assessment = assess(year, &unit).unwrap();
         assert_eq!(
-            Cents::from_euros(explanation.income_tax_eur),
+            Cents::from_euros(explanation.basis_tax_eur),
             assessment.income_tax,
             "{year:?}"
         );
+        assert_eq!(
+            assessment.zone_number,
+            explanation.zone.map(|zone| zone.number),
+            "{year:?}"
+        );
         assert_eq!(explanation.year, year);
+    }
+}
+
+#[test]
+fn assessment_carries_the_rates_and_the_zone_above_the_allowance() {
+    for year in TaxYear::ALL
+        .into_iter()
+        .filter(|y| !tariff_zones(*y).is_empty())
+    {
+        let assessment = assess(year, &single(basic_allowance_eur(year) * 2 * 100)).unwrap();
+        assert!(assessment.zone_number.is_some(), "{year:?}");
+        assert!(
+            assessment.marginal_rate > 0.0 && assessment.marginal_rate < 1.0,
+            "{year:?}"
+        );
+        assert!(
+            assessment.average_rate > 0.0 && assessment.average_rate < 1.0,
+            "{year:?}"
+        );
+    }
+}
+
+#[test]
+fn explanation_text_names_the_zone_and_the_rounding() {
+    for year in TaxYear::ALL
+        .into_iter()
+        .filter(|y| !tariff_zones(*y).is_empty())
+    {
+        let explanation = explain(year, &single(basic_allowance_eur(year) * 2 * 100)).unwrap();
+        let text = explanation.to_string();
+        let zone = explanation.zone.unwrap();
+        assert!(text.contains(&format!("zone {}:", zone.number)), "{year:?}");
+        assert!(
+            text.contains(&format!("rounded down: {} EUR", explanation.basis_tax_eur)),
+            "{year:?}"
+        );
     }
 }
 

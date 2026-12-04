@@ -6,6 +6,15 @@ fiskus has no release yet. Its version is `0.1.0-dev` until 0.1.0 is cut.
 
 ## [Unreleased]
 
+### Added
+
+- `Display` for `Explanation`, which writes the steps of the tax as text: the basis, the zone, the unrounded tax, and the citation. The text is made only when it is formatted.
+
+### Changed
+
+- `assess` returns the rates with the tax: `average_rate`, `marginal_rate` and `zone_number` are fields of `Assessment`. One call gives every number. The rates are computed in the same call. [Benchmarks](internal/benchmarks.md) has the measured figures.
+- `explain` returns the steps only. `taxable_income_eur`, `income_tax_eur`, `average_rate` and `marginal_rate` are removed from `Explanation`. Read the tax and the rates from `assess`. `Assessment` no longer implements `Eq`, because its rates are `f64`.
+
 ## [0.1.0-beta1] - 2026-11-27
 
 ### Added
