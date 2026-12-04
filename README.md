@@ -25,14 +25,14 @@ Not official software of the Federal Ministry of Finance (BMF) or ELSTER. Not ta
 
 ## Documentation
 
-- [How are taxes calculated?](https://fiskus.kondominium.app/guides/how-income-taxes-are-calculated-in-germany/?utm_source=github): how the tax is worked out, step by step.
-- [Using fiskus](https://fiskus.kondominium.app/usage/?utm_source=github): calling the crate from Rust.
-- [Formulas](https://fiskus.kondominium.app/formulas/grundfreibetrag/?utm_source=github): formulas and boundaries, with citations.
-- [Internal](https://fiskus.kondominium.app/internal/build/?utm_source=github): build, testing, benchmarks.
+- [How are taxes calculated?](https://fiskus.kondominium.app/guides/how-income-taxes-are-calculated-in-germany?utm_source=github): how the tax is worked out, step by step.
+- [Using fiskus](https://fiskus.kondominium.app/usage?utm_source=github): calling the crate from Rust.
+- [Formulas](https://fiskus.kondominium.app/formulas/grundfreibetrag?utm_source=github): formulas and boundaries, with citations.
+- [Internal](https://fiskus.kondominium.app/internal/build?utm_source=github): build, testing, benchmarks.
 
 ## Contributing
 
-Contributions are welcome. Start with [Contributing](https://fiskus.kondominium.app/contributing/?utm_source=github).
+Contributions are welcome. Start with [Contributing](https://fiskus.kondominium.app/contributing?utm_source=github).
 
 ## License
 

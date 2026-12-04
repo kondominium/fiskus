@@ -2,21 +2,20 @@
 
 This page is for developers and agents who call fiskus from Rust. It describes what the crate does today, and how to call it. For the reasoning behind the figures, read the [guide](../guides/how-income-taxes-are-calculated-in-germany.md). For the formulas, read [Formulas](../formulas/grundfreibetrag.md).
 
-## Status
+## Install
 
-fiskus is not on crates.io yet. Once 0.1.0 is published, install it with:
+fiskus is published on crates.io as `0.1.0-beta1`. Install it with:
+
+```sh
+cargo install fiskus
+```
 
 ```toml
 [dependencies]
-fiskus = "0.1"
+fiskus = "0.1.0-beta1"
 ```
 
-Until then, depend on it by path or git:
 
-```toml
-[dependencies]
-fiskus = { path = "../fiskus" }
-```
 
 ## What it computes
 
