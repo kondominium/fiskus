@@ -76,7 +76,11 @@ run = [
 
 [tasks.bench]
 description = "Criterion benchmarks in benches/ (writes target/criterion). Measures, does not gate"
-run = "cargo bench"
+run = "./scripts/bench/run.sh"
+
+[tasks.bench-summary]
+description = "Summarize Criterion throughput from target/criterion into a markdown table"
+run = "./scripts/bench/summary.sh"
 
 [tasks.docs]
 description = "Build the docs book into target/book, from a clean output directory"

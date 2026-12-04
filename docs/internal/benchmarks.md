@@ -22,7 +22,7 @@ FoundationDB runs its performance tests every night and compares each day with t
 
 ## Where the figures come from
 
-A scheduled CI run executes the same benchmark every night on GitHub's Linux runners and publishes the throughput in the run's job summary. The series keeps growing without anyone having to remember to run it. Those runners are shared, so their figures show a trend. They are not results, and they do not replace the figures below.
+A scheduled CI run executes the same benchmark every night on GitHub's Linux and macOS runners and publishes the throughput and peak memory in the run's job summary. The series keeps growing without anyone having to remember to run it. Those runners are shared, so their figures show a trend. They are not results, and they do not replace the figures below.
 
 ## Coverage today
 
@@ -30,22 +30,24 @@ fiskus benchmarks the calculation paths that users call: `assess` and `explain` 
 
 ## Current figures
 
-Measured on 2026-11-25 on an Apple M2 Pro (12 cores, 32 GB memory, macOS 26.6.2) with Rust 1.100.0, using one thread and a release build. The batch of `assess` and `explain` covers 322 calls: for every listed year, the incomes 0, the allowance and twice the allowance, and each zone start, for single and joint filing.
+Measured on 2026-12-04 on an Apple M2 Pro (12 cores, 32 GB memory, macOS 26.6.2) with Rust 1.100.0, using one thread and a release build. The batch of `assess` and `explain` covers 322 calls: for every listed year, the incomes 0, the allowance and twice the allowance, and each zone start, for single and joint filing.
+
+40M+ tax calculations per second on 1 thread under 60 MB peak RSS. (Apple M2 Pro)
 
 | Case | Calls per second | Notes |
 |---|---|---|
-| `assess`, every listed year and zone boundary | about 42 million | 322 calls per batch |
-| `explain`, same inputs | about 46 million | 322 calls per batch, with the rates and the citation |
+| `assess`, every listed year and zone boundary | about 44 million | 322 calls per batch |
+| `explain`, same inputs | about 49 million | 322 calls per batch, with the rates and the citation |
 | `solidarity_surcharge`, year and filing at each zone start | about 446 million | 178 calls per batch: 89 zone starts, for both filings. The years without a threshold return `None` at once |
-| `assess`, negative income (error path) | about 276 million | One call per batch |
-| Peak memory footprint while the benchmark ran | not measured | Not measured in this run. Measure it before quoting a figure |
+| `assess`, negative income (error path) | about 273 million | One call per batch |
+| Peak memory footprint while the benchmark ran | about 59 MB | Max RSS of the benchmark process, measured on macOS |
 
 ## What the figures do not say
 
 - They describe one machine and one thread. They are not a promise for your hardware, and they will change as the calculation grows.
 - The figures change with the number of listed years: a new year adds calls to each batch, so compare batches of the same size only.
 - fiskus has not verified that the calculation makes zero heap allocations per call, so that claim is not made.
-- Memory has been measured only on macOS.
+- The peak memory figure on this page was measured on macOS. The nightly run records max RSS on Linux and macOS in the job summary.
 - A browser build is not yet in fiskus, so it has not been measured.
 
 ## What comes next
@@ -54,7 +56,7 @@ fiskus must keep its performance steady while it grows. Each new zone, filing pa
 
 The benchmark will keep running over time, add the new paths as they land, and record each change in the figures. Additions and removals can then be checked against the numbers that came before them.
 
-Linux and Windows figures are planned. Both platforms matter to people who run fiskus. Getting their figures right takes more work than the macOS numbers, because the machines, the memory measurements and the tooling all differ. They will be added carefully rather than rushed.
+Linux and macOS figures are recorded by the nightly run. Windows figures are planned. Getting Windows figures right takes more work, because the machines, the memory measurements and the tooling differ. They will be added carefully rather than rushed.
 
 ## Further reading
 

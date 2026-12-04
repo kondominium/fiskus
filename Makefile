@@ -1,7 +1,7 @@
 .SILENT:
 MISE ?= $(shell which mise)
 
-.PHONY: help build lint test-unit test-doc test-api test-proofs test-all test-coverage gates bench docs docs-serve docs-clean charts run-example-income-tax run-example-explain-tax test-conformance conformance-cases package-check release
+.PHONY: help build lint test-unit test-doc test-api test-proofs test-all test-coverage gates bench bench-summary docs docs-serve docs-clean charts run-example-income-tax run-example-explain-tax test-conformance conformance-cases package-check release
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {name[NR] = $$1; desc[NR] = $$2; if (length($$1) > width) width = length($$1)} END {fmt = "  %-" width "s %s\n"; for (i = 1; i <= NR; i++) printf fmt, name[i], desc[i]}'
@@ -35,6 +35,9 @@ gates: ## Every gate CI runs: lint, test-all, test-coverage, docs
 
 bench: ## Criterion benchmarks in benches/ (writes target/criterion). Measures, does not gate
 	$(MISE) run bench
+
+bench-summary: ## Summarize Criterion throughput from target/criterion into a markdown table
+	$(MISE) run bench-summary
 
 docs: ## Build the docs book into target/book
 	$(MISE) run docs

@@ -19,6 +19,10 @@
 Not official software of the Federal Ministry of Finance (BMF) or ELSTER. Not tax advice.
 </p>
 
+<p align="center">
+40M+ tax calculations per second on 1 thread under 60 MB peak RSS. (Apple M2 Pro)
+</p>
+
 ## Getting Started
 
 `fiskus` is a Rust crate. See [Using fiskus](https://fiskus.kondominium.app/usage/) for the API and a quick start.
