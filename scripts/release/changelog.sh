@@ -12,7 +12,15 @@ cargo_version() {
 }
 
 valid_date() {
-    [ "$(date -j -f '%Y-%m-%d' "$1" '+%Y-%m-%d' 2>/dev/null)" = "$1" ]
+    local parsed
+    # GNU date (Linux, CI) first, then BSD date (macOS).
+    if parsed="$(date -d "$1" '+%Y-%m-%d' 2>/dev/null)"; then
+        [ "$parsed" = "$1" ] && return 0
+    fi
+    if parsed="$(date -j -f '%Y-%m-%d' "$1" '+%Y-%m-%d' 2>/dev/null)"; then
+        [ "$parsed" = "$1" ] && return 0
+    fi
+    return 1
 }
 
 trim_trailing_blanks() {

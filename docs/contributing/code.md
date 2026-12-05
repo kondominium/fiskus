@@ -4,7 +4,7 @@ Applies to humans and agents. For branches and commits, see [Workflow](workflow.
 
 ## Gates
 
-Run `make gates` before handover. It runs every gate. CI runs lint, tests, docs and coverage on every push, and the release workflow also runs `make package-check`.
+Run `make local-gate` during development; it runs every gate except the Kani proofs, which are slow locally. Run `make gates` before handover, with the proofs. CI runs lint, tests, docs and coverage on every push, and the release workflow also runs `make package-check`.
 
 | Gate | Command | CI job |
 |---|---|---|

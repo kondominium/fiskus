@@ -47,8 +47,8 @@ run = [
   "cargo kani",
 ]
 
-[tasks.test-all]
-description = "Every test category, except coverage"
+[tasks.test-all-local]
+description = "Every test category, except proofs and coverage"
 run = [
   "mise run test-unit",
   "mise run test-doc",
@@ -57,6 +57,12 @@ run = [
   "mise run test-conformance",
   "cargo test --test guide_checks",
   "cargo run --example guide_charts -- --check",
+]
+
+[tasks.test-all]
+description = "Every test category, except coverage"
+run = [
+  "mise run test-all-local",
   "mise run test-proofs",
 ]
 
@@ -74,6 +80,16 @@ description = "Every gate CI runs: lint, test-all, test-coverage, docs, package-
 run = [
   "mise run lint",
   "mise run test-all",
+  "mise run test-coverage",
+  "mise run docs",
+  "mise run package-check",
+]
+
+[tasks.local-gate]
+description = "Every gate, except the Kani proofs"
+run = [
+  "mise run lint",
+  "mise run test-all-local",
   "mise run test-coverage",
   "mise run docs",
   "mise run package-check",
@@ -130,6 +146,7 @@ run = "mkdir -p target/conformance && cargo run -q --example conformance_points 
 [tasks.package-check]
 description = "Check the packaged crate: cargo publish --dry-run, cargo package (writes the .crate), size under 200 KB, no forbidden paths"
 run = [
+  "rm -f target/package/fiskus-*.crate",
   "cargo publish --dry-run --allow-dirty",
   "cargo package --allow-dirty",
   "test \"$(stat -f%z target/package/fiskus-*.crate)\" -lt 204800",

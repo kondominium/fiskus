@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://crates.io/crates/fiskus"><img src="https://img.shields.io/crates/v/fiskus.svg" alt="crates.io"></a>
+  <a href="https://crates.io/crates/fiskus/0.1.0-beta2"><img src="https://img.shields.io/badge/crates.io-v0.1.0--beta2-orange" alt="crates.io"></a>
   <a href="https://docs.rs/fiskus"><img src="https://docs.rs/fiskus/badge.svg" alt="docs.rs"></a>
   <a href="https://github.com/kondominium/fiskus/blob/main/LICENSE"><img src="https://img.shields.io/crates/l/fiskus.svg" alt="license"></a>
 </p>

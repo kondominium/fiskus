@@ -2,27 +2,26 @@
 
 This page lists what changed in each fiskus release. The layout follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes that users can notice go under `Unreleased` in the same change, and they move into a version when it is released. Groups with no entries are left out.
 
-fiskus has no release yet. Its version is `0.1.0-dev` until 0.1.0 is cut.
+fiskus is pre-1.0. Versions follow the policy in [Releasing](contributing/releasing.md).
 
 ## [Unreleased]
+
+## [0.1.0-beta2] - 2026-12-05
 
 ### Added
 
 - `Display` for `Explanation`, which writes the steps of the tax as text: the basis, the zone, the unrounded tax, and the citation. The text is made only when it is formatted.
-
-### Added
-
-- Solidarity surcharge for VZ 2004 to 2026, with the free threshold of each year and its mitigation rate. The figures for VZ 2004 to 2023 come from the BMF payroll tables, because their statute text is not archived. VZ 2004 and 2005 also match the BMF calculator. VZ 2003 still has no surcharge (`None`).
+- Changes results: Solidarity surcharge for VZ 2004 to 2026, with the free threshold and mitigation rate of each year (20 % up to VZ 2020, 11.9 % from VZ 2021). The figures for VZ 2004 and VZ 2006 to 2023 come from the BMF payroll tables, and VZ 2005 from an archived BMF calculator result, because their statute text is not archived. The surcharge matches the BMF calculator for VZ 2004 to 2026. VZ 2003 still has no surcharge (`None`).
+- GitHub issue forms for a wrong figure, an inconsistency and a tax rule request, with a [reporting guide](contributing/reporting.md) and a security policy. No code is needed to report. Security problems go to security@kondominium.app.
 
 ### Changed
 
-- The usage page installs fiskus with `cargo add fiskus`, the crate on crates.io, instead of a path dependency. It marks the solidarity surcharge fields as part of the next release.
-
-- Two conformance cases are replaced with other BMF calculator results: 2019-0215 and 2020-0335, which differed from fiskus by one euro. The case ids stay the same. The deviation register used for them is removed. No tax figure in fiskus changes.
-- The solidarity surcharge reads its full rate and mitigation rate from `rules/<year>.toml`. The mitigation rate is 20 % up to VZ 2020 and 11.9 % from VZ 2021. For VZ 2024 to 2026 the results do not change.
+- The usage page installs fiskus with `cargo add fiskus`, the crate on crates.io, instead of a path dependency.
+- The documentation is served at `fiskus.kondominium.app`, and the guide is at `/guides/how-income-taxes-are-calculated-in-germany`. The old `kondominium.github.io/fiskus` links are replaced.
 - `assess` returns the solidarity surcharge with the tax, as `solidarity_surcharge`. It is `None` for a year without a surcharge in fiskus.
 - `assess` returns the rates with the tax: `average_rate`, `marginal_rate` and `zone_number` are fields of `Assessment`. One call gives every number. The rates are computed in the same call. [Benchmarks](internal/benchmarks.md) has the measured figures.
 - `explain` returns the steps only. `taxable_income_eur`, `income_tax_eur`, `average_rate` and `marginal_rate` are removed from `Explanation`. Read the tax and the rates from `assess`. `Assessment` no longer implements `Eq`, because its rates are `f64`.
+- `explain` is about 1.6 times faster. No figure changes.
 
 ## [0.1.0-beta1] - 2026-11-27
 
@@ -50,6 +49,7 @@ fiskus has no release yet. Its version is `0.1.0-dev` until 0.1.0 is cut.
 
 - The basic allowance for VZ 2003 is 7 235 €, not 7 426 €. The 7 426 € stage was postponed to VZ 2004 by the Flutopfersolidaritätsgesetz (BGBl. 2002 I S. 3651). No computed tax changes, because the 2003 tariff is not in fiskus yet.
 
-[Unreleased]: https://github.com/kondominium/fiskus/compare/v0.1.0-beta1...HEAD
+[Unreleased]: https://github.com/kondominium/fiskus/compare/v0.1.0-beta2...HEAD
+[0.1.0-beta2]: https://github.com/kondominium/fiskus/releases/tag/v0.1.0-beta2
 [0.1.0-beta1]: https://github.com/kondominium/fiskus/releases/tag/v0.1.0-beta1
 

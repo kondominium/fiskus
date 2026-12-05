@@ -1,7 +1,7 @@
 .SILENT:
 MISE ?= $(shell which mise)
 
-.PHONY: help build lint test-unit test-doc test-api test-exhaustive test-proofs test-all test-coverage gates bench bench-summary docs docs-serve docs-clean charts run-example-income-tax run-example-explain-tax test-conformance conformance-cases package-check release
+.PHONY: help build lint test-unit test-doc test-api test-exhaustive test-proofs test-all test-coverage gates local-gate bench bench-summary docs docs-serve docs-clean charts run-example-income-tax run-example-explain-tax test-conformance conformance-cases package-check release
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {name[NR] = $$1; desc[NR] = $$2; if (length($$1) > width) width = length($$1)} END {fmt = "  %-" width "s %s\n"; for (i = 1; i <= NR; i++) printf fmt, name[i], desc[i]}'
@@ -35,6 +35,9 @@ test-coverage: ## Line coverage, fails below 90% (writes target/llvm-cov/lcov.in
 
 gates: ## Every gate CI runs: lint, test-all, test-coverage, docs
 	$(MISE) run gates
+
+local-gate: ## Every gate except Kani proofs, for local runs
+	$(MISE) run local-gate
 
 bench: ## Criterion benchmarks in scripts/bench (writes target/criterion). Measures, does not gate
 	$(MISE) run bench
