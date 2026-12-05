@@ -68,7 +68,7 @@ Terms used in the guide, with their German originals. Each term is listed under 
 | English | German | Context |
 |---|---|---|
 | Marginal tax rate | Grenzsteuersatz | The tax on the next euro of taxable income: the derivative of the zone's formula. In fiskus, `Assessment.marginal_rate`. |
-| Mitigation zone | Milderungszone | The band of the solidarity surcharge between the free threshold and the full 5.5 % rate. There the surcharge is capped at 11.9 % of the amount above the threshold. |
+| Mitigation zone | Milderungszone | The band of the solidarity surcharge between the free threshold and the full 5.5 % rate. There the surcharge is capped at the year's mitigation rate (20 % up to VZ 2020, 11.9 % from VZ 2021) of the amount above the threshold. |
 
 ## P
 

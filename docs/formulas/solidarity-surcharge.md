@@ -12,6 +12,8 @@ $$
 
 The first term is 5.5 % of the income tax (§ 4 SolZG). The second term is the mitigation cap, `m` of the amount above the threshold (§ 4 SolZG). The mitigation rate `m` is 20 % for the years up to VZ 2020 and 11.9 % from VZ 2021. The surcharge is never negative. Fractions of a cent are dropped.
 
+`assess` computes the surcharge on the income tax it has just worked out, and returns it as `Assessment.solidarity_surcharge`. `solidarity_surcharge` is the same calculation for an income tax amount passed in directly.
+
 The threshold is per year and per filing status. The joint threshold applies to joint filing (§ 3 Abs. 3 Satz 1 Nr. 1 SolZG, for the cases of § 32a Abs. 5 and 6 EStG), and the single one to every other case (Nr. 2).
 
 ## Years

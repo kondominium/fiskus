@@ -4,14 +4,18 @@ This page is for developers and agents who call fiskus from Rust. It describes w
 
 ## Install
 
-Depend on fiskus by path until a release is on crates.io:
+Add fiskus to a project with cargo:
+
+```sh
+cargo add fiskus
+```
+
+This writes the entry to `Cargo.toml`:
 
 ```toml
 [dependencies]
-fiskus = { path = "../fiskus" }
+fiskus = "0.1.0-dev"
 ```
-
-
 
 ## What it computes
 
@@ -80,6 +84,7 @@ Build an amount from euros with `Cents::from_euros(12_348)`, or from cents with 
 | `average_rate` | `f64` | Average tax rate (Durchschnittssteuersatz), a ratio of one, `0.0` for zero income |
 | `marginal_rate` | `f64` | Marginal tax rate (Grenzsteuersatz), a ratio of one, `0.0` in the zero zone |
 | `zone_number` | `Option<u8>` | Number of the zone that applies (§ 32a Abs. 1 EStG), `None` in the zero zone |
+| `solidarity_surcharge` | `Option<Cents>` | Solidarity surcharge (§ 4 SolZG) on the income tax, computed by the same function as `solidarity_surcharge`. `None` for a year without a surcharge, such as VZ 2003. Zero at or below the free threshold. Not in the published `0.1.0-dev` crate: it arrives in the next release |
 
 The rates are `f64`, because they are ratios and not money. The tax is always `Cents`.
 
@@ -134,6 +139,8 @@ print!("{explanation}");
 
 ## Solidarity surcharge
 
+`assess` returns the solidarity surcharge in `Assessment.solidarity_surcharge`, from the next release. The published `0.1.0-dev` crate has only the function below. Use `assess` when you have a filing unit. The function `solidarity_surcharge` does the same calculation from an income tax amount you already have, without running the tariff:
+
 ```rust
 use fiskus::{Cents, FilingStatus, TaxYear, solidarity_surcharge};
 
@@ -142,7 +149,7 @@ let surcharge = solidarity_surcharge(year, FilingStatus::Single, Cents::from_eur
 println!("{:?}", surcharge.map(|cents| cents.whole_euros()));
 ```
 
-The threshold of the year comes from its rule file. For a year without one, the result is `None`. See the [rates and surcharge](../guides/how-income-taxes-are-calculated-in-germany.md#rates-and-surcharge-steuersatz-und-solidaritätszuschlag) section.
+Both give the same figure for the same income tax. The threshold of the year comes from its rule file. For a year without one, the result is `None`. See the [rates and surcharge](../guides/how-income-taxes-are-calculated-in-germany.md#rates-and-surcharge-steuersatz-und-solidaritätszuschlag) section.
 
 ## What is not in fiskus yet
 

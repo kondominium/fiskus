@@ -16,6 +16,8 @@ fiskus has no release yet. Its version is `0.1.0-dev` until 0.1.0 is cut.
 
 ### Changed
 
+- The usage page installs fiskus with `cargo add fiskus`, the crate on crates.io, instead of a path dependency. It marks the solidarity surcharge fields as part of the next release.
+
 - Two conformance cases are replaced with other BMF calculator results: 2019-0215 and 2020-0335, which differed from fiskus by one euro. The case ids stay the same. The deviation register used for them is removed. No tax figure in fiskus changes.
 - The solidarity surcharge reads its full rate and mitigation rate from `rules/<year>.toml`. The mitigation rate is 20 % up to VZ 2020 and 11.9 % from VZ 2021. For VZ 2024 to 2026 the results do not change.
 - `assess` returns the solidarity surcharge with the tax, as `solidarity_surcharge`. It is `None` for a year without a surcharge in fiskus.
