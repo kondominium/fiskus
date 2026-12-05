@@ -95,6 +95,10 @@ path = "scripts/conformance/main.rs"
 name = "public_api"
 path = "scripts/tests/public_api.rs"
 
+[[test]]
+name = "exhaustive"
+path = "scripts/tests/exhaustive.rs"
+
 [[bench]]
 name = "tariff"
 path = "scripts/bench/tariff.rs"

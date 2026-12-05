@@ -57,11 +57,11 @@ Run `mise install` once. It provides `htmlq` and the other tools the scripts use
    make test-conformance YEARS=2026
    ```
 
-   Read the scoreboard. Every case should pass, or be one of the open problems listed in the test. A mismatch is a finding.
+   Read the scoreboard. Every case should pass. A mismatch is a finding.
 6. **Triage a mismatch.** For each failing case, compare the fiskus value with the calculator's, and work out which side is wrong:
    - A zone start or coefficient in `rules/` differs from the statute: that is a rules bug. Fix it in its own slice, with the statute citation.
    - fiskus's formula or rounding differs from the statute: that is a code bug. Write a failing test first, then fix it in its own slice.
-   - The difference is one euro, and the exact value is a whole euro: this may be the BMF's floating point. Do not list it yourself. Report it to the owner with both exact values, and the double-precision model that the conformance section of `docs/internal/testing/README.md` describes. The owner decides whether it goes into `OPEN_PROBLEMS` in `scripts/conformance/main.rs`.
+   - The difference is one euro, and the exact value is a whole euro: this may be the BMF's floating point. Do not list it yourself. Report it to the owner with both exact values, and the double-precision model that the conformance section of `docs/internal/testing/README.md` describes. The owner decides how it is handled. The conformance test keeps no list of open problems, so until then the gate fails.
    - Never edit the fixture to make a case pass.
 7. **Hand over.** Stage only the fixture files and `runs.csv`:
 

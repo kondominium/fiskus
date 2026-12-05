@@ -13,8 +13,8 @@ fiskus is an independent reference engine for German income tax (Einkommensteuer
 | Area | Status |
 |---|---|
 | Tax years | Every year in `TaxYear::ALL`. The list is the source, not this page |
-| Implemented | The tariff of § 32a EStG, for single and joint filing, for each year with tariff zones. The basic allowance for every listed year. Average and marginal rates. The solidarity surcharge, with the free threshold of each year that has its statute archived (VZ 2024 to 2026 so far) |
-| Not yet in fiskus | Income types, allowances and special expenses, child allowances, widowed filers, tariff exceptions, church tax (Kirchensteuer), the solidarity surcharge for years before VZ 2024, conformance of the solidarity surcharge with the BMF calculator |
+| Implemented | The tariff of § 32a EStG, for single and joint filing, for each year with tariff zones. The basic allowance for every listed year. Average and marginal rates. The solidarity surcharge for VZ 2004 to 2026, with each year's free threshold and mitigation rate |
+| Not yet in fiskus | Income types, allowances and special expenses, child allowances, widowed filers, tariff exceptions, church tax (Kirchensteuer), the solidarity surcharge for VZ 2003 |
 | Test coverage | At least 90% of lines, enforced by `make test-coverage` |
 
 ## Read

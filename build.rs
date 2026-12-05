@@ -48,6 +48,8 @@ struct TableStepDef {
 struct SolidarityDef {
     free_threshold_single_eur: i128,
     free_threshold_joint_eur: i128,
+    full_rate_permille: i128,
+    mitigation_rate_permille: i128,
     citation: String,
     source: String,
     retrieved: String,
@@ -126,17 +128,7 @@ fn generate() -> Result<(), String> {
         }
 
         if let Some(solidarity) = &file.solidarity {
-            check_solidarity(solidarity)
-                .map_err(|reason| format!("rules/{year}.toml: [solidarity] {reason}"))?;
-            let _ = writeln!(
-                solidarity_tables,
-                "static SOLIDARITY_{year}: Solidarity = Solidarity {{ free_threshold_single_eur: {}, free_threshold_joint_eur: {}, source: Source {{ citation: {:?}, source: {:?}, reference: {:?} }} }};",
-                lit(solidarity.free_threshold_single_eur),
-                lit(solidarity.free_threshold_joint_eur),
-                solidarity.citation,
-                solidarity.source,
-                solidarity.reference
-            );
+            push_solidarity(&mut solidarity_tables, year, solidarity)?;
         }
         has_solidarity.push((year, file.solidarity.is_some()));
 
@@ -283,12 +275,43 @@ fn lit(value: i128) -> String {
     }
 }
 
+/// Checks one `[solidarity]` table and writes its static for the year.
+fn push_solidarity(
+    tables: &mut String,
+    year: u16,
+    solidarity: &SolidarityDef,
+) -> Result<(), String> {
+    check_solidarity(solidarity)
+        .map_err(|reason| format!("rules/{year}.toml: [solidarity] {reason}"))?;
+    let _ = writeln!(
+        tables,
+        "static SOLIDARITY_{year}: Solidarity = Solidarity {{ free_threshold_single_eur: {}, free_threshold_joint_eur: {}, full_rate_permille: {}, mitigation_rate_permille: {}, source: Source {{ citation: {:?}, source: {:?}, reference: {:?} }} }};",
+        lit(solidarity.free_threshold_single_eur),
+        lit(solidarity.free_threshold_joint_eur),
+        lit(solidarity.full_rate_permille),
+        lit(solidarity.mitigation_rate_permille),
+        solidarity.citation,
+        solidarity.source,
+        solidarity.reference
+    );
+    Ok(())
+}
+
 fn check_solidarity(solidarity: &SolidarityDef) -> Result<(), String> {
     if solidarity.free_threshold_single_eur < 0 || solidarity.free_threshold_joint_eur < 0 {
         return Err("a free threshold is negative".into());
     }
     if solidarity.free_threshold_joint_eur < solidarity.free_threshold_single_eur {
         return Err("the joint threshold is below the single one".into());
+    }
+    if solidarity.full_rate_permille <= 0 || solidarity.mitigation_rate_permille <= 0 {
+        return Err("a surcharge rate is not positive".into());
+    }
+    if solidarity.mitigation_rate_permille > 1000 {
+        return Err("the mitigation rate is above 100 %".into());
+    }
+    if solidarity.full_rate_permille >= solidarity.mitigation_rate_permille {
+        return Err("the full rate is not below the mitigation rate".into());
     }
     for (field, text) in [
         ("citation", &solidarity.citation),

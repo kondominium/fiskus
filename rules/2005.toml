@@ -36,3 +36,14 @@ step_eur = 1
 quadratic_h = 0
 linear_h = 42
 constant_h = -791400
+
+[solidarity]
+# § 4 SolZG: full rate 5.5 %; mitigation zone 20 % of the excess over the threshold. Confirmed by the BMF calculator (probes, 2026-12-05).
+full_rate_permille = 55
+mitigation_rate_permille = 200
+free_threshold_single_eur = 972
+free_threshold_joint_eur = 1944
+citation = "§ 3 Abs. 3 SolZG, Freigrenze für VZ 2005 (BMF-Einkommensteuerrechner; Programmablaufplan 2005 nicht archiviert)"
+source = "https://www.bmf-steuerrechner.de/ekst/eingabeformekst.xhtml"
+retrieved = "2026-12-05"
+reference = "https://github.com/kondominium/fiskus/raw/main/docs/references/2005-bmf-ekst-result-joint-2534600.html"

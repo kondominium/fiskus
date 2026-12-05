@@ -49,6 +49,8 @@ constant_h = -1924667
 [solidarity]
 free_threshold_single_eur = 19950
 free_threshold_joint_eur = 39900
+full_rate_permille = 55
+mitigation_rate_permille = 119
 citation = "§ 3 Abs. 3 Satz 1 SolZG (Steuerfortentwicklungsgesetz, Art. 3 Nr. 1 Buchst. a Doppelbuchst. aa und bb, BGBl. 2024 I Nr. 449)"
 source = "https://www.recht.bund.de/bgbl/1/2024/449/VO"
 retrieved = "2026-11-25"

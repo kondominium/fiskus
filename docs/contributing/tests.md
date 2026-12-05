@@ -14,7 +14,7 @@ Run tests through their `make` target, never a raw `cargo test`, so the flags ma
 | `make test-proofs` | Kani proofs in `src/` | Pure functions over a stated bound |
 | `make test-all` | All of the above, except coverage | Before handover |
 | `make test-coverage` | Line coverage, fails below 90% | Before handover |
-| `make test-conformance` | Calculator conformance cases, per tax year, with a scoreboard | Part of `make test-all`, so `make gates` and CI. Every case matches, or is one of two open problems listed in the test (2019-0215 and 2020-0335) |
+| `make test-conformance` | Calculator conformance cases, per tax year, with a scoreboard | Part of `make test-all`, so `make gates` and CI. Every case matches the calculator, with no open problems listed |
 | `make bench` | Criterion benchmarks | Hot-path changes. Not a gate |
 
 ## The test pyramid

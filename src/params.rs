@@ -24,11 +24,14 @@ pub(crate) struct Source {
     pub reference: &'static str,
 }
 
-/// The free threshold of the solidarity surcharge for a year, with its source (§ 3 Abs. 3 SolZG).
+/// The solidarity surcharge of a year: the free threshold (§ 3 Abs. 3 SolZG) and the two rates of
+/// § 4 SolZG, in permille of the income tax, with their source.
 #[derive(Debug)]
 pub(crate) struct Solidarity {
     pub free_threshold_single_eur: i128,
     pub free_threshold_joint_eur: i128,
+    pub full_rate_permille: i128,
+    pub mitigation_rate_permille: i128,
     pub source: Source,
 }
 

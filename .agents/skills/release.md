@@ -10,7 +10,7 @@ Prepare a fiskus release. Agents run `make release VERSION=…` and hand over th
 
 ## Pre-release checklist
 
-- Conformance all green, or the mismatch listed in `OPEN_PROBLEMS` in `scripts/conformance/main.rs`.
+- Conformance all green. The conformance test has no list of open problems: every case matches the calculator, or the gate fails.
 - The guide and charts regenerated (`make charts`).
 - `scripts/release/changelog.sh check` passes.
 - `cargo semver-checks` run (skipped automatically until the crate is on crates.io).

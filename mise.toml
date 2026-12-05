@@ -36,6 +36,10 @@ run = "cargo test --doc"
 description = "Black-box tests of the public API in scripts/tests/public_api.rs"
 run = "cargo test --test public_api"
 
+[tasks.test-exhaustive]
+description = "Every whole euro from 0 to 2 000 000 for every year and filing, in release mode (scripts/tests/exhaustive.rs)"
+run = "cargo test --release --test exhaustive -- --nocapture"
+
 [tasks.test-proofs]
 description = "Kani proof harnesses in src/"
 run = [
@@ -49,6 +53,7 @@ run = [
   "mise run test-unit",
   "mise run test-doc",
   "mise run test-api",
+  "mise run test-exhaustive",
   "mise run test-conformance",
   "cargo test --test guide_checks",
   "cargo run --example guide_charts -- --check",

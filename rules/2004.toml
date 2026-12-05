@@ -36,3 +36,14 @@ step_eur = 1
 quadratic_h = 0
 linear_h = 45
 constant_h = -884500
+
+[solidarity]
+# § 4 SolZG: full rate 5.5 %; mitigation zone 20 % of the excess over the threshold (PAP formula).
+full_rate_permille = 55
+mitigation_rate_permille = 200
+free_threshold_single_eur = 972
+free_threshold_joint_eur = 1944
+citation = "§ 3 Abs. 3 SolZG, Freigrenze für VZ 2004 (Euro-Programmablaufplan 2004, Formel SOLZFREI = 972 × KZTAB; Abschnitt Solidaritätszuschlag, Seite 15)"
+source = "https://github.com/kondominium/fiskus/raw/main/docs/references/2004-bmf-pap-2004.pdf"
+retrieved = "2026-12-05"
+reference = "https://github.com/kondominium/fiskus/raw/main/docs/references/2004-bmf-pap-2004.pdf"

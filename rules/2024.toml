@@ -49,6 +49,8 @@ constant_h = -1897106
 [solidarity]
 free_threshold_single_eur = 18130
 free_threshold_joint_eur = 36260
+full_rate_permille = 55
+mitigation_rate_permille = 119
 citation = "§ 3 Abs. 3 Satz 1 SolZG, Freigrenze für VZ 2024 (die Beträge 36 260 Euro und 18 130 Euro, die BGBl. 2024 I Nr. 449 Art. 3 Nr. 1 Buchst. a Doppelbuchst. aa und bb ersetzt)"
 source = "https://www.recht.bund.de/bgbl/1/2024/449/VO"
 retrieved = "2026-11-25"

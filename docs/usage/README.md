@@ -149,7 +149,7 @@ The threshold of the year comes from its rule file. For a year without one, the 
 - Taxable income from income (§ 2 EStG), allowances, special expenses and child allowances.
 - The special cases of § 32a Abs. 1 Satz 2 EStG and the tariff for a surviving spouse.
 - Church tax (Kirchensteuer).
-- Solidarity surcharge thresholds for the years whose statute is not yet archived.
+- Solidarity surcharge for VZ 2003, until its statute or payroll table is archived.
 
 ## Stability
 

@@ -44,3 +44,14 @@ step_eur = 1
 quadratic_h = 0
 linear_h = 45
 constant_h = -1737499
+
+[solidarity]
+# § 4 SolZG: full rate 5.5 %; mitigation zone 11.9 % of the excess over the threshold (BMF-PAP formula).
+full_rate_permille = 55
+mitigation_rate_permille = 119
+free_threshold_single_eur = 16956
+free_threshold_joint_eur = 33912
+citation = "§ 3 Abs. 3 SolZG, Freigrenze für VZ 2021 (BMF-Programmablaufplan für 2021, Formel SOLZFREI = 972 × KZTAB; Gesetzestext nicht archiviert)"
+source = "https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2020-11-09-PAP-2021-anlage-1.pdf?__blob=publicationFile&v=2"
+retrieved = "2026-11-22"
+reference = "https://github.com/kondominium/fiskus/raw/main/docs/references/2021-bmf-pap-2021.pdf"

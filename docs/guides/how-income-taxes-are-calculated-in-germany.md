@@ -293,7 +293,7 @@ The Solidarity Surcharge Act (Solidaritätszuschlaggesetz 1995, SolZG) sets the 
 
 - Below the free threshold of [§ 3 Abs. 3 SolZG](https://www.gesetze-im-internet.de/solzg_1995/__3.html), the surcharge is zero. For 2026 the threshold is 20 350 €, or 40 700 € for joint filers.
 - Above it, the surcharge is at most 5.5 % of the income tax ([§ 4 SolZG](https://www.gesetze-im-internet.de/solzg_1995/__4.html)).
-- In the mitigation zone, the surcharge is capped at 11.9 % of the amount by which the income tax exceeds the threshold. This keeps the transition smooth.
+- In the mitigation zone, the surcharge is capped at 11.9 % of the amount by which the income tax exceeds the threshold. Up to VZ 2020 the cap was 20 %. This keeps the transition smooth.
 
 The next chart shows the same rules in the marginal rate. The gap between the two lines is the surcharge's effect. The surcharge starts at 74 969 € of taxable income, and the full 5.5 % applies from 116 607 €.
 

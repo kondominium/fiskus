@@ -17,20 +17,12 @@ use std::collections::{BTreeSet, HashMap};
 // Every tax year needs at least this many cases.
 const MIN_CASES_PER_YEAR: usize = 300;
 
-const HEADER: &str =
-    "case_id,year_option,filing_status,taxable_income_cents,income_tax_cents,role,run_id";
+const HEADER: &str = "case_id,year_option,filing_status,taxable_income_cents,income_tax_cents,solidarity_cents,role,run_id";
 const YEAR_OPTIONS: &str = include_str!("year-options.csv");
 const RUNS: &str = include_str!("../../tests/fixtures/conformance/runs.csv");
 
-// Open problems: cases where the calculator and fiskus differ. The exact tax is a whole euro, and the
-// calculator's floating point gives one euro less. Each case is counted apart and must keep both values,
-// so a change to either one fails the test. Each tuple is (case, BMF cents, fiskus cents).
-const OPEN_PROBLEMS: [(&str, i128, i128); 2] = [
-    ("2019-0215", 10_183_800, 10_184_000),
-    ("2020-0335", 10_302_700, 10_302_800),
-];
-
-// One fixture per year option, written by scripts/conformance/fetch.sh.
+// One fixture per year option, written by scripts/conformance/fetch.sh. A row with an empty solidarity
+// cell has only the income tax checked.
 const FIXTURES: [(&str, &str); 20] = [
     (
         "2026",
@@ -124,6 +116,7 @@ struct Case {
     filing: FilingStatus,
     taxable_income: i128,
     income_tax: i128,
+    solidarity: Option<i128>,
     role: String,
     run_id: String,
 }
@@ -149,15 +142,17 @@ fn parse_cases(csv: &str) -> Vec<Case> {
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
             let fields: Vec<&str> = line.split(',').collect();
-            assert_eq!(fields.len(), 7, "malformed fixture row: {line}");
+            assert_eq!(fields.len(), 8, "malformed fixture row: {line}");
             Case {
                 case_id: fields[0].to_owned(),
                 year_option: fields[1].to_owned(),
                 filing: filing_status(fields[2]),
                 taxable_income: fields[3].parse().expect("taxable_income_cents"),
                 income_tax: fields[4].parse().expect("income_tax_cents"),
-                role: fields[5].to_owned(),
-                run_id: fields[6].to_owned(),
+                solidarity: (!fields[5].is_empty())
+                    .then(|| fields[5].parse().expect("solidarity_cents")),
+                role: fields[6].to_owned(),
+                run_id: fields[7].to_owned(),
             }
         })
         .collect()
@@ -201,7 +196,6 @@ fn selected(option: &str) -> bool {
 struct Tally {
     cases: usize,
     passed: usize,
-    open: usize,
     failures: Vec<String>,
 }
 
@@ -209,7 +203,6 @@ fn check(year: TaxYear, csv: &str) -> Tally {
     let mut tally = Tally {
         cases: 0,
         passed: 0,
-        open: 0,
         failures: Vec::new(),
     };
     for case in parse_cases(csv) {
@@ -226,29 +219,14 @@ fn check(year: TaxYear, csv: &str) -> Tally {
                 continue;
             }
         };
-        let open = OPEN_PROBLEMS
-            .iter()
-            .find(|(case_id, _, _)| *case_id == case.case_id);
-        match (assessed.income_tax == Cents::new(case.income_tax), open) {
-            (true, None) => tally.passed += 1,
-            (true, Some(_)) => tally.failures.push(format!(
-                "{label}: listed as an open problem, but fiskus matches the calculator; remove it from OPEN_PROBLEMS"
-            )),
-            (false, Some((_, bmf_cents, fiskus_cents)))
-                if case.income_tax == *bmf_cents && assessed.income_tax.get() == *fiskus_cents =>
-            {
-                tally.open += 1;
-            }
-            (false, Some((_, bmf_cents, fiskus_cents))) => tally.failures.push(format!(
-                "{label}: open problem with BMF {bmf_cents} and fiskus {fiskus_cents} cents, but the case gives BMF {} and fiskus {} cents",
-                case.income_tax,
-                assessed.income_tax.get()
-            )),
-            (false, None) => tally.failures.push(format!(
+        if assessed.income_tax == Cents::new(case.income_tax) {
+            tally.passed += 1;
+        } else {
+            tally.failures.push(format!(
                 "{label}: fiskus {} cents, expected {} cents",
                 assessed.income_tax.get(),
                 case.income_tax
-            )),
+            ));
         }
     }
     tally
@@ -268,38 +246,33 @@ struct Row {
 }
 
 fn print_scoreboard(rows: &[Row]) {
+    println!("conformance scoreboard");
     println!(
-        "conformance scoreboard (open: the calculator differs from fiskus, listed in OPEN_PROBLEMS)"
+        "{:<6} {:<7} {:>7} {:>8} {:>8} {:>8}",
+        "year", "option", "cases", "passed", "failed", "share"
     );
-    println!(
-        "{:<6} {:<7} {:>7} {:>8} {:>6} {:>8} {:>8}",
-        "year", "option", "cases", "passed", "open", "failed", "passed"
-    );
-    let (mut cases, mut passed, mut open, mut failed) = (0, 0, 0, 0);
+    let (mut cases, mut passed, mut failed) = (0, 0, 0);
     for row in rows {
-        let failed_here = row.tally.cases - row.tally.passed - row.tally.open;
+        let failed_here = row.tally.cases - row.tally.passed;
         println!(
-            "{:<6} {:<7} {:>7} {:>8} {:>6} {:>8} {:>8}",
+            "{:<6} {:<7} {:>7} {:>8} {:>8} {:>8}",
             row.year,
             row.option,
             row.tally.cases,
             row.tally.passed,
-            row.tally.open,
             failed_here,
             percent(row.tally.passed, row.tally.cases)
         );
         cases += row.tally.cases;
         passed += row.tally.passed;
-        open += row.tally.open;
         failed += failed_here;
     }
     println!(
-        "{:<6} {:<7} {:>7} {:>8} {:>6} {:>8} {:>8}",
+        "{:<6} {:<7} {:>7} {:>8} {:>8} {:>8}",
         "total",
         "",
         cases,
         passed,
-        open,
         failed,
         percent(passed, cases)
     );
@@ -463,18 +436,37 @@ fn every_tax_year_has_a_fixture() {
     }
 }
 
-// Every open problem is a fixture case, with the BMF value that its entry records.
+// The surcharge of every row that has one, against the calculator's figure for the option's year, which is the
+// year the calculator was asked for. A year without a surcharge in fiskus (None) fails here if the calculator
+// charges one.
 #[test]
-fn open_problems_are_fixture_cases() {
-    for (case_id, bmf_cents, _) in OPEN_PROBLEMS {
-        let found = FIXTURES.iter().any(|(_, csv)| {
-            parse_cases(csv)
-                .iter()
-                .any(|case| case.case_id == case_id && case.income_tax == bmf_cents)
-        });
-        assert!(
-            found,
-            "open problem {case_id} is not a fixture case with BMF {bmf_cents} cents"
-        );
+fn solidarity_surcharge_matches_the_bmf_calculator() {
+    for (option, csv) in FIXTURES {
+        let Ok(year_number) = option.parse::<u16>() else {
+            continue;
+        };
+        let Some(year) = TaxYear::from_year(year_number) else {
+            continue;
+        };
+        if !selected(option) {
+            continue;
+        }
+        for case in parse_cases(csv) {
+            let Some(expected) = case.solidarity else {
+                continue;
+            };
+            let unit = FilingUnit {
+                filing: case.filing,
+                taxable_income: Cents::new(case.taxable_income),
+            };
+            let assessed = assess(year, &unit).expect("assess");
+            let surcharge = assessed.solidarity_surcharge;
+            assert_eq!(
+                surcharge,
+                Some(Cents::new(expected)),
+                "{option}: {} surcharge differs from the calculator",
+                case.case_id
+            );
+        }
     }
 }

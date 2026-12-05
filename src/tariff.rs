@@ -3,6 +3,7 @@
 use std::fmt;
 
 use crate::params::{self, Zone};
+use crate::solidarity_surcharge::solidarity_surcharge;
 use crate::{Assessment, Cents, Error, FilingStatus, FilingUnit, TaxYear};
 
 /// Assesses income tax for one filing unit in `year`: the tax to pay, the rates and the zone.
@@ -37,12 +38,14 @@ use crate::{Assessment, Cents, Error, FilingStatus, FilingUnit, TaxYear};
 /// ```
 pub fn assess(year: TaxYear, unit: &FilingUnit) -> Result<Assessment, Error> {
     let calculation = calculate(year, unit)?;
+    let income_tax = Cents::from_euros(calculation.income_tax_eur);
     Ok(Assessment {
         taxable_income: Cents::from_euros(calculation.taxable_income_eur),
-        income_tax: Cents::from_euros(calculation.income_tax_eur),
+        income_tax,
         average_rate: ratio(calculation.income_tax_eur, calculation.taxable_income_eur),
         marginal_rate: calculation.marginal_rate(),
         zone_number: calculation.zone().map(|(index, _)| zone_number(index)),
+        solidarity_surcharge: solidarity_surcharge(year, unit.filing, income_tax),
     })
 }
 

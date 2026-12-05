@@ -36,11 +36,11 @@ The "before" column is `origin/main` before the split of `assess` and `explain`,
 
 | Case | Before | After | Notes |
 |---|---|---|---|
-| `assess`, every listed year and zone boundary | about 43 million | about 45 million | 328 calls per batch. Now also returns the rates and the zone number |
-| `explain`, same inputs | about 48 million | about 74 million | 328 calls per batch. Returns the steps only, without the tax or the rates |
+| `assess`, every listed year and zone boundary | about 43 million | about 33 million | 328 calls per batch. Now also returns the rates, the zone number and the solidarity surcharge |
+| `explain`, same inputs | about 48 million | about 72 million | 328 calls per batch. Returns the steps only, without the tax or the rates |
 | `explain_text`, `explain` rendered with `Display` | not measured | about 2 million | 328 calls per batch: about 0.5 µs for each explanation text. Paid only when the text is formatted |
-| `solidarity_surcharge`, year and filing at each zone start | about 453 million | about 449 million | 184 calls per batch: 92 zone starts, for both filings. The years without a threshold return `None` at once |
-| `assess`, negative income (error path) | about 277 million | about 226 million | One call per batch. About 0.8 ns more per call, the cost of a larger result |
+| `solidarity_surcharge`, year and filing at each zone start | about 453 million | about 108 million | 184 calls per batch: 92 zone starts, for both filings. The years without a threshold return `None` at once. The figure fell from about 449 million in this run; the cause is not yet explained |
+| `assess`, negative income (error path) | about 277 million | about 231 million | One call per batch. About 0.8 ns more per call, the cost of a larger result |
 | Peak memory footprint while the benchmark ran | about 59 MB | about 59 MB | Max RSS of the benchmark process, measured on macOS |
 
 ## What the figures do not say

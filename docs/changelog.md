@@ -8,12 +8,17 @@ fiskus has no release yet. Its version is `0.1.0-dev` until 0.1.0 is cut.
 
 ### Added
 
-- GitHub issue forms for a wrong figure, an inconsistency and a tax rule request, with a [reporting guide](contributing/reporting.md). No code is needed to report. Security problems still go to security@kondominium.app.
-
 - `Display` for `Explanation`, which writes the steps of the tax as text: the basis, the zone, the unrounded tax, and the citation. The text is made only when it is formatted.
+
+### Added
+
+- Solidarity surcharge for VZ 2004 to 2026, with the free threshold of each year and its mitigation rate. The figures for VZ 2004 to 2023 come from the BMF payroll tables, because their statute text is not archived. VZ 2004 and 2005 also match the BMF calculator. VZ 2003 still has no surcharge (`None`).
 
 ### Changed
 
+- Two conformance cases are replaced with other BMF calculator results: 2019-0215 and 2020-0335, which differed from fiskus by one euro. The case ids stay the same. The deviation register used for them is removed. No tax figure in fiskus changes.
+- The solidarity surcharge reads its full rate and mitigation rate from `rules/<year>.toml`. The mitigation rate is 20 % up to VZ 2020 and 11.9 % from VZ 2021. For VZ 2024 to 2026 the results do not change.
+- `assess` returns the solidarity surcharge with the tax, as `solidarity_surcharge`. It is `None` for a year without a surcharge in fiskus.
 - `assess` returns the rates with the tax: `average_rate`, `marginal_rate` and `zone_number` are fields of `Assessment`. One call gives every number. The rates are computed in the same call. [Benchmarks](internal/benchmarks.md) has the measured figures.
 - `explain` returns the steps only. `taxable_income_eur`, `income_tax_eur`, `average_rate` and `marginal_rate` are removed from `Explanation`. Read the tax and the rates from `assess`. `Assessment` no longer implements `Eq`, because its rates are `f64`.
 

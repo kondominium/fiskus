@@ -27,23 +27,23 @@ The order is deliberate. Each milestone depends on the ones before it. The build
 
 ## 4. Income tax from taxable income to total tax
 
-**Done:** the tariff of § 32a Abs. 1 EStG for every listed year that has zones, for single and for joint filers. Average (effective) and marginal tax rates. Zone explanations through `explain`. The solidarity surcharge (§ 4 SolZG) for the years whose free threshold (§ 3 Abs. 3 SolZG) is in `rules/`: VZ 2024 to 2026 so far.
+**Done:** the tariff of § 32a Abs. 1 EStG for every listed year that has zones, for single and for joint filers. Average (effective) and marginal tax rates. Zone explanations through `explain`. The solidarity surcharge (§ 4 SolZG) for VZ 2004 to 2026, with the free threshold (§ 3 Abs. 3 SolZG) and the mitigation rate of each year from `rules/`. For VZ 2004 to 2023 the figures come from the BMF payroll tables, not the statute text. The exhaustive sweep (`scripts/tests/exhaustive.rs`) checks every whole euro up to 2 000 000 for each year and filing status.
 
 **Still to do:**
 
 - Sources for the zones of years that have none yet, and the draft years checked against their enacted text.
 - Widowed filers, for the year after the spouse dies (§ 32a Abs. 6 EStG).
-- The solidarity surcharge threshold for the years before VZ 2024. Their statute (the amendments before the Steuerfortentwicklungsgesetz) is not archived yet. The rates of § 4 SolZG are checked against the statute text in `docs/references`.
+- The solidarity surcharge for VZ 2003. Neither its statute nor its payroll table is archived, and the BMF calculator returns no figure for it.
+- The statute text for the solidarity thresholds of VZ 2004 to 2023. Those figures come from the payroll tables until the statute is archived.
 - Church tax, which each state sets for its members.
-- Fuzz tests of the surcharge and tariff paths beyond the smoke run, on a scheduled job.
 
 ## 5. Conformance with the BMF calculator
 
 **Goal:** find bugs by comparing fiskus with the results of the Federal Ministry of Finance (Bundesministerium der Finanzen, BMF) calculator. The unit, property and proof layers stay free of fixed figures per year.
 
 - The euro years come first, 2002 to 2026. Each year has at least 300 BMF results for chosen incomes, with a target of 500. The BMF has confirmed that fiskus may use its output as test data, at one request per second or less.
-- Run the cases as conformance tests, with one test for all tax years. `make test-conformance` prints a scoreboard per tax year. Each difference is a bug to fix, or an open problem listed in the test. The test is green, with two open problems.
-- The checkpoint is done when every case in the euro years matches the calculator to the cent, or is one of the open problems. Fetching the kink cases of every year is still open.
+- Run the cases as conformance tests, with one test for all tax years. `make test-conformance` prints a scoreboard per tax year. Each difference is a bug to fix. The test is green, with no open problems.
+- The checkpoint is done when every case in the euro years matches the calculator to the cent.
 - Then return to 1958. That needs a currency decision for the Deutsche Mark amounts, and the zone starts and parameters of each older year, checked against the calculator.
 - The details are in [conformance](internal/testing/README.md).
 

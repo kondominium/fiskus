@@ -86,14 +86,14 @@ Tax values live in `rules/<year>.toml`. The build checks them and compiles them 
 
 Each year file has the basic allowance, `[basic_allowance]`, with the four fields `value_eur`, `citation`, `source` and `retrieved`, plus `reference`. A year with a tariff also has a `[source]` table with the same four fields, and one `[[zone]]` table per zone. A year without a tariff has neither. A year with the § 32a Abs. 2 table step also has a `[table_step]` table, with `width_eur`, `added_eur`, `citation`, `source`, `retrieved` and `reference`.
 
-A year with a free threshold for the solidarity surcharge (§ 3 Abs. 3 SolZG) also has a `[solidarity]` table, with `free_threshold_single_eur`, `free_threshold_joint_eur`, and the four source fields. A year without it has no solidarity figure, and `solidarity_surcharge` returns `None` for it.
+A year with a free threshold for the solidarity surcharge (§ 3 Abs. 3 SolZG) also has a `[solidarity]` table, with `free_threshold_single_eur`, `free_threshold_joint_eur`, `full_rate_permille`, `mitigation_rate_permille`, and the four source fields. A year without it has no solidarity figure, and `solidarity_surcharge` returns `None` for it. Today that is VZ 2003.
 
 The build fails on a file that:
 
 - has a field other than the ones listed above, or a zone field other than `from_eur`, `base_eur`, `step_eur`, `quadratic_h`, `linear_h` and `constant_h`
 - has a `value_eur` that is negative, or a blank `citation`, `source`, `retrieved` or `reference`
 - has zones without a `[source]` table, or a `[source]` table without zones
-- has a `[solidarity]` table with a negative threshold, or a joint threshold below the single one
+- has a `[solidarity]` table with a negative threshold, a joint threshold below the single one, a rate that is not positive, a mitigation rate above 1 000 permille, or a full rate that is not below the mitigation rate
 - has a first zone that does not start at the allowance plus one euro, zones that are not in increasing order, a step that is not positive, or a tax that jumps by more than one euro at a zone start
 
 The build does not read the `reference` file: it is a link on the GitHub main branch, so the packaged crate needs no local copy. `scripts/guide/checks.rs` checks that each reference names a file in `docs/references/`.

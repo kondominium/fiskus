@@ -1,7 +1,7 @@
 .SILENT:
 MISE ?= $(shell which mise)
 
-.PHONY: help build lint test-unit test-doc test-api test-proofs test-all test-coverage gates bench bench-summary docs docs-serve docs-clean charts run-example-income-tax run-example-explain-tax test-conformance conformance-cases package-check release
+.PHONY: help build lint test-unit test-doc test-api test-exhaustive test-proofs test-all test-coverage gates bench bench-summary docs docs-serve docs-clean charts run-example-income-tax run-example-explain-tax test-conformance conformance-cases package-check release
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {name[NR] = $$1; desc[NR] = $$2; if (length($$1) > width) width = length($$1)} END {fmt = "  %-" width "s %s\n"; for (i = 1; i <= NR; i++) printf fmt, name[i], desc[i]}'
@@ -20,6 +20,9 @@ test-doc: ## Doc tests on public items
 
 test-api: ## Black-box tests of the public API in tests/
 	$(MISE) run test-api
+
+test-exhaustive: ## Every whole euro from 0 to 2 000 000, every year and filing, in release mode
+	$(MISE) run test-exhaustive
 
 test-proofs: ## Kani proof harnesses
 	$(MISE) run test-proofs

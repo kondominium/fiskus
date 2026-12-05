@@ -13,14 +13,18 @@
 //! plus the cases its fixture already has, so a top-up draws incomes the fixture does not have yet.
 #![expect(
     clippy::print_stdout,
-    reason = "the generator writes its cases to stdout, where fetch.sh reads them"
+    clippy::panic,
+    reason = "the generator writes its cases to stdout, where fetch.sh reads them; a missing solidarity edge stops it"
 )]
 
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
-use fiskus::{TaxYear, basic_allowance_eur, tariff_zones};
+use fiskus::{
+    Cents, FilingStatus, FilingUnit, TaxYear, assess, basic_allowance_eur,
+    solidarity_free_threshold_eur, tariff_zones,
+};
 
 const YEAR_OPTIONS: &str = include_str!("year-options.csv");
 
@@ -103,6 +107,85 @@ fn kink_cases(year: TaxYear) -> Vec<Case> {
     cases
 }
 
+// The largest income the solidarity search looks at, in cents: 20 million euros.
+const SEARCH_TOP_CENTS: i128 = 2_000_000_000;
+
+// The income tax and the solidarity surcharge of one income, in cents. The surcharge is zero when there is none.
+fn tax_and_surcharge(year: TaxYear, filing: FilingStatus, cents: i128) -> Option<(i128, i128)> {
+    let unit = FilingUnit {
+        filing,
+        taxable_income: Cents::new(cents),
+    };
+    let assessed = assess(year, &unit).ok()?;
+    let surcharge = assessed.solidarity_surcharge.map_or(0, Cents::get);
+    Some((assessed.income_tax.get(), surcharge))
+}
+
+// The smallest income, in cents, at which `reached` holds for its tax and surcharge. `reached` must stay true
+// once it is true, which holds for the threshold and for the full rate. None when it never holds.
+fn first_income(
+    year: TaxYear,
+    filing: FilingStatus,
+    reached: impl Fn(i128, i128) -> bool,
+) -> Option<i128> {
+    let holds = |cents: i128| {
+        tax_and_surcharge(year, filing, cents)
+            .is_some_and(|(tax, surcharge)| reached(tax, surcharge))
+    };
+    if holds(0) {
+        return Some(0);
+    }
+    if !holds(SEARCH_TOP_CENTS) {
+        return None;
+    }
+    let (mut low, mut high) = (0, SEARCH_TOP_CENTS);
+    while high - low > 1 {
+        let middle = low + (high - low) / 2;
+        if holds(middle) {
+            high = middle;
+        } else {
+            low = middle;
+        }
+    }
+    Some(high)
+}
+
+// The solidarity surcharge, per filing: the first income above the free threshold, the first income where the
+// full rate of 5.5 % applies (§ 4 SolZG), and the mitigation zone between them, with an income either side of
+// each edge and the tail incomes. The search finds the edges from the code, so a wrong threshold shows as a mismatch.
+fn solidarity_cases(year: TaxYear) -> Vec<Case> {
+    let mut cases: Vec<Case> = Vec::new();
+    for (name, filing) in [
+        ("single", FilingStatus::Single),
+        ("joint", FilingStatus::Joint),
+    ] {
+        let Some(threshold_eur) = solidarity_free_threshold_eur(year, filing) else {
+            continue;
+        };
+        let threshold = Cents::from_euros(threshold_eur).get();
+        // The full rate is 5.5 % in every year (§ 4 SolZG). A year whose edge is not found is a bug, so it stops.
+        let start = first_income(year, filing, |tax, _| tax > threshold).unwrap_or_else(|| {
+            panic!("{} {name}: no income above the free threshold", year.year())
+        });
+        let full = first_income(year, filing, |tax, surcharge| {
+            tax > threshold && surcharge == tax * 55 / 1000
+        })
+        .unwrap_or_else(|| panic!("{} {name}: no income at the full rate", year.year()));
+        cases.push((name, (start - 100).max(0), "soli_below"));
+        cases.push((name, start, "soli_threshold"));
+        cases.push((name, start + 100, "soli_above"));
+        cases.push((name, start + (full - start) / 2, "soli_mitigation"));
+        cases.push((name, full - 100, "soli_before_full"));
+        cases.push((name, full, "soli_full"));
+        for euros in TAIL_EUROS {
+            cases.push((name, euros * 100, "soli_high"));
+        }
+    }
+    let mut seen = BTreeSet::new();
+    cases.retain(|(filing, cents, _)| seen.insert((*filing, *cents)));
+    cases
+}
+
 // SplitMix64: a small, fixed generator, so the same seed always gives the same incomes.
 struct SplitMix64(u64);
 
@@ -150,7 +233,8 @@ fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [requested, kind, rest @ ..] = args.as_slice() else {
         return Err(
-            "usage: conformance_points <year_option|all> <kinks|samples> [count] [seed]".into(),
+            "usage: conformance_points <year_option|all> <kinks|samples|solidarity> [count] [seed]"
+                .into(),
         );
     };
     let count: usize = match rest.first() {
@@ -181,12 +265,24 @@ fn main() -> Result<(), String> {
             .ok_or_else(|| format!("{}: no year in the option is in fiskus", option.name))?;
         let cases = match kind.as_str() {
             "kinks" => kink_cases(year),
+            "solidarity" => {
+                // The calculator is asked for the option's year, so the points come from that year only. A year
+                // without a threshold (VZ 2005 has none in fiskus) adds nothing.
+                let mut cases = fiskus_year(option).map_or_else(Vec::new, solidarity_cases);
+                let mut keys = BTreeSet::new();
+                cases.retain(|(filing, cents, _)| keys.insert((*filing, *cents)));
+                cases
+            }
             "samples" => {
                 let option_seed =
                     option.name.parse::<u64>().unwrap_or(0) * 10_000 + fixture_rows(&option.name);
                 sample_cases(count, seed.unwrap_or(option_seed))
             }
-            other => return Err(format!("unknown kind {other}: use kinks or samples")),
+            other => {
+                return Err(format!(
+                    "unknown kind {other}: use kinks, samples or solidarity"
+                ));
+            }
         };
         for (filing, cents, role) in cases {
             println!("{},{filing},{cents},{role}", option.name);

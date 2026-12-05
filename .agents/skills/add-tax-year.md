@@ -66,7 +66,7 @@ Rules:
    constant_h = <c in hundredths>
    ```
 
-   If the statute sets the solidarity threshold of the year (§ 3 Abs. 3 SolZG), add a `[solidarity]` table with `free_threshold_single_eur`, `free_threshold_joint_eur`, `citation`, `source`, `retrieved` and `reference`. Read the amounts from the archived statute text, and cite the article of the amending law. Without the statute archived, leave the table out: the surcharge is then `None` for the year.
+   Add a `[solidarity]` table with `free_threshold_single_eur`, `free_threshold_joint_eur`, `full_rate_permille` (55), `mitigation_rate_permille` (200 up to VZ 2020, 119 from VZ 2021), `citation`, `source`, `retrieved` and `reference`. Read the thresholds from the archived statute text and cite the article of the amending law. If only the payroll table (PAP) of the year is archived, take the `SOLZFREI` figure from it, say in the citation that the statute text is not archived, and cite the PAP. Without either, leave the table out: the surcharge is then `None` for the year.
 
    Repeat `[[zone]]` for each zone. Quadratic zones use `step_eur = 10000`, linear zones use `step_eur = 1` with `quadratic_h = 0`. A year without a sourced tariff has `[basic_allowance]` only, with no `[source]` and no `[[zone]]`.
 2. `build.rs`: add `Y` to `YEARS`. Keep the list in order.

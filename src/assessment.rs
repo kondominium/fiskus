@@ -17,4 +17,7 @@ pub struct Assessment {
     pub marginal_rate: f64,
     /// Number of the zone that applies (§ 32a Abs. 1 EStG), `None` in the zero zone.
     pub zone_number: Option<u8>,
+    /// Solidarity surcharge (Solidaritätszuschlag, § 4 SolZG) on the income tax, in cents. `None` for a
+    /// year without a surcharge in fiskus. Zero when the tax is at or below the free threshold.
+    pub solidarity_surcharge: Option<Cents>,
 }
