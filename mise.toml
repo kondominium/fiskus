@@ -133,5 +133,5 @@ run = [
   "cargo publish --dry-run --allow-dirty",
   "cargo package --allow-dirty",
   "test \"$(stat -f%z target/package/fiskus-*.crate)\" -lt 204800",
-  "! cargo package --list --allow-dirty | grep -E '^(tests/|benches/|examples/|docs/references/|fixtures/)'",
+  "! cargo package --list --allow-dirty | grep -E '^(tests/|benches/|examples/|scripts/|fixtures/|docs/(internal|contributing|guides|formulas|references)/|\\.github/)'",
 ]

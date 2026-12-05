@@ -15,7 +15,6 @@ autobenches = false
 
 include = [
     "/src/**/*.rs",
-    "/scripts/**/*.rs",
     "/build.rs",
     "/rules/**/*.toml",
     "/Cargo.toml",
