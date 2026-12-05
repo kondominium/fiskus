@@ -10,7 +10,7 @@ The first three steps run at build time. The last step is the binary at runtime.
 
 ## The steps
 
-**Source files.** Each tax year has one file of parameters at `rules/<year>.toml`. Each parameter has its value, its citation, its source, the date it was retrieved, and a `reference` link to the archived source. Changing a year means changing one file.
+**Source files.** Each tax year has one file of parameters at `data/rules/<year>.toml`. Each parameter has its value, its citation, its source, the date it was retrieved, and a `reference` link to the archived source. Changing a year means changing one file.
 
 **Build check.** While the library builds, every file is validated. The build stops, with a message that names the file, for a value that is negative, a blank citation, source, retrieval date or reference, or a zone table that does not fit: a first zone that does not start at the allowance plus one euro, zones out of order, a step that is not positive, a tax that jumps by more than one euro at a zone start, or by more than one table block in a year with a table step, or zones without a `[source]`. Bad data does not reach a release.
 
@@ -40,4 +40,4 @@ The proofs take parameter values as arguments, or as symbolic zones with stated 
 
 ## Packaging
 
-`Cargo.toml` includes `build.rs`, `rules/**/*.toml` and the source. `docs/references` is not packaged, and the build does not read it: each `reference` is a link to the GitHub main branch.
+`packages/rust/Cargo.toml` includes `packages/rust/build.rs`, `data/rules/**/*.toml` and the source. `docs/references` is not packaged, and the build does not read it: each `reference` is a link to the GitHub main branch.

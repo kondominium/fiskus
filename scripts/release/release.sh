@@ -31,7 +31,7 @@ if ! git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
     exit 1
 fi
 
-current_version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+current_version="$(sed -n 's/^version = "\(.*\)"/\1/p' packages/rust/Cargo.toml | head -1)"
 
 # VERSION must be greater than current_version
 if [ "$VERSION" = "$current_version" ]; then
@@ -67,23 +67,25 @@ if [ -z "$(printf '%s' "$unreleased_body" | tr -d '[:space:]')" ]; then
     exit 1
 fi
 
-# Set version in Cargo.toml
-sed -i '' "s/^version = .*/version = \"$VERSION\"/" Cargo.toml
+# Set version in packages/rust/Cargo.toml (portable: no sed -i, which differs between BSD and GNU)
+tmp="$(mktemp)"
+sed "s/^version = .*/version = \"$VERSION\"/" packages/rust/Cargo.toml > "$tmp"
+mv "$tmp" packages/rust/Cargo.toml
 
 # Refresh Cargo.lock
-mise exec -- cargo build >/dev/null
+mise exec -- cargo build --manifest-path packages/rust/Cargo.toml >/dev/null
 
 # Stamp changelog
 scripts/release/changelog.sh stamp "$VERSION"
 
 # Gates
 make gates
-make package-check
+make rust-package-check
 
 # Semver checks, skipped until the crate is on crates.io
 if command -v cargo-semver-checks >/dev/null 2>&1; then
     if cargo search fiskus 2>/dev/null | grep -q '^fiskus = '; then
-        mise exec -- cargo semver-checks
+        mise exec -- cargo semver-checks --manifest-path packages/rust/Cargo.toml
     else
         echo "skipping cargo semver-checks: fiskus is not on crates.io yet"
     fi
@@ -92,7 +94,7 @@ else
 fi
 
 # Stage
-git add Cargo.toml Cargo.lock docs/changelog.md
+git add packages/rust/Cargo.toml packages/rust/Cargo.lock docs/changelog.md
 
 echo
 echo "Commit title: Release $VERSION"

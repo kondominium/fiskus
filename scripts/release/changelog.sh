@@ -8,7 +8,7 @@ FILE="docs/changelog.md"
 BASE="https://github.com/kondominium/fiskus"
 
 cargo_version() {
-    sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1
+    sed -n 's/^version = "\(.*\)"/\1/p' packages/rust/Cargo.toml | head -1
 }
 
 valid_date() {
@@ -120,12 +120,12 @@ check() {
     current="$(cargo_version)"
     if [ "${#versions[@]}" -gt 0 ]; then
         if [ "${versions[0]}" != "$current" ]; then
-            echo "changelog check: newest released version ${versions[0]} does not equal Cargo.toml version $current" >&2
+            echo "changelog check: newest released version ${versions[0]} does not equal packages/rust/Cargo.toml version $current" >&2
             errors=1
         fi
     else
         if [ "$current" != "0.1.0-dev" ]; then
-            echo "changelog check: no released section is only valid before the first release, with Cargo.toml version 0.1.0-dev" >&2
+            echo "changelog check: no released section is only valid before the first release, with packages/rust/Cargo.toml version 0.1.0-dev" >&2
             errors=1
         fi
     fi

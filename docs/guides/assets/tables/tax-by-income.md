@@ -1,4 +1,4 @@
-<!-- Generated from rules/ by scripts/guide/charts.rs (make charts). Do not edit by hand. -->
+<!-- Generated from data/rules/ by packages/rust/scripts/guide/charts.rs (make rust-charts). Do not edit by hand. -->
 
 | Taxable income, single filer (€) | Income tax (€) | Average rate | Marginal rate |
 |---|---|---|---|

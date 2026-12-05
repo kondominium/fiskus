@@ -15,14 +15,14 @@ fiskus is an independent reference engine for German income tax (Einkommensteuer
 | Tax years | Every year in `TaxYear::ALL`. The list is the source, not this page |
 | Implemented | The tariff of § 32a EStG, for single and joint filing, for each year with tariff zones. The basic allowance for every listed year. Average and marginal rates. The solidarity surcharge for VZ 2004 to 2026, with each year's free threshold and mitigation rate |
 | Not yet in fiskus | Income types, allowances and special expenses, child allowances, widowed filers, tariff exceptions, church tax (Kirchensteuer), the solidarity surcharge for VZ 2003 |
-| Test coverage | At least 90% of lines, enforced by `make test-coverage` |
+| Test coverage | At least 90% of lines, enforced by `make rust-test-coverage` |
 
 ## Read
 
 | Page | Read it for |
 |---|---|
 | [Guide](guides/how-income-taxes-are-calculated-in-germany.md) | How the tax is worked out, one step at a time |
-| [Using fiskus](usage/README.md) | Calling the crate from Rust |
+| [Using fiskus](usage/README.md) | Calling fiskus from Rust, by package |
 | [Formulas](formulas/grundfreibetrag.md) | The formulas and boundaries, with citations |
 | [Internal](internal/build/README.md) | How fiskus is built, tested and measured: [Build](internal/build/README.md), [Testing](internal/testing/README.md), [Benchmarks](internal/benchmarks.md) |
 | [Contributing](contributing/index.md) | Workflow, code rules, tests, language, guide, design |

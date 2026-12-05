@@ -1,6 +1,6 @@
 # Guide pages and the statute sections each one may cite, by article number (32a for § 32a).
-# scripts/guide/checks.rs enforces: every page is listed, pages cite only their listed sections, listed
-# sections are cited in src/ or rules/, and each parameter value appears on the page citing it.
+# packages/rust/scripts/guide/checks.rs enforces: every page is listed, pages cite only their listed sections, listed
+# sections are cited in packages/rust/src/ or data/rules/, and each parameter value appears on the page citing it.
 
 [[chapter]]
 file = "guides/how-income-taxes-are-calculated-in-germany.md"

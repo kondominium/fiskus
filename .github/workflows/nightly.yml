@@ -21,16 +21,16 @@ jobs:
         uses: actions/checkout@v7
       - name: Install pinned tools with mise
         uses: jdx/mise-action@v5
-      - name: Run the benchmarks (make bench)
-        run: make bench
+      - name: Run the benchmarks (make rust-bench)
+        run: make rust-bench
       - name: Write throughput to the job summary
-        run: ./scripts/bench/summary.sh >> "$GITHUB_STEP_SUMMARY"
+        run: make rust-bench-summary >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the criterion report
         uses: actions/upload-artifact@v7
         if: always()
         with:
           name: criterion-${{ matrix.os }}
-          path: target/criterion
+          path: packages/rust/target/criterion
           retention-days: 90
 
   latest-deps:
@@ -42,6 +42,7 @@ jobs:
       - name: Install pinned tools with mise
         uses: jdx/mise-action@v5
       - name: Update the lockfile to the newest dependency versions
+        working-directory: packages/rust
         run: cargo update
-      - name: Run every test category (make test-all)
-        run: make test-all
+      - name: Run every Rust test category (make rust-test-all)
+        run: make rust-test-all

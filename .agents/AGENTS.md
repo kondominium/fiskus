@@ -15,7 +15,7 @@ Hard rules:
 - Never commit, push, tag or merge. Hand over the staged files (one slice), a commit message draft and the gate result.
 - Work on `main` and stage there. Run `git pull --ff-only` first, and stop if the tree is not clean before you start. Never create a branch, unless the owner asks for one.
 - If you do work on a branch, branch from `main`, keep it current with `git rebase origin/main`, and never merge `main` into it.
-- Run tests only through `make test-*` targets.
+- Run tests only through `make rust-test-*` targets.
 - Scratch work goes in `.agents/research/` and `.agents/plans/`. Both are git-ignored.
 - To draft a commit message, use the `commit-message` skill (`.agents/skills/commit-message.md`).
 - To fetch BMF calculator results into the conformance fixtures, use the `add-conformance-cases` skill (`.agents/skills/add-conformance-cases.md`).

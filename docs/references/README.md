@@ -1,6 +1,6 @@
 # References
 
-Shadow copies of the sources behind `rules/<year>.toml`. Government sites move or change without notice, so each source is copied here, with its hash, to keep the build reproducible. Each parameter's `reference` field points at its file here.
+Shadow copies of the sources behind `data/rules/<year>.toml`. Government sites move or change without notice, so each source is copied here, with its hash, to keep the build reproducible. Each parameter's `reference` field points at its file here.
 
 Source tiers, strongest first:
 
@@ -81,12 +81,12 @@ These buzer.de transcriptions of the statute are kept as a record. For VZ 2009 t
 - **Dates and sources to check later.** The 2014 PAP is a draft. The 2006 to 2008 setting laws are not traced yet, although their values are confirmed.
 - **bgbl.de and recht.bund.de.** recht.bund.de serves issues from 2023 on, such as BGBl. 2024 I Nr. 386 above. It returned 404 for BGBl. 2022 I Nr. 49 and Nr. 17, two issues that dejure.org lists, so pre-2023 issues are not there. bgbl.de serves a JavaScript page for every URL form tried.
 
-## Tariff sources (`rules/<year>.toml`)
+## Tariff sources (`data/rules/<year>.toml`)
 
 - **BMF withholding guidance (PAP), VZ 2006 to 2023.** The coefficients were checked against each year's PAP text in `docs/references`. The Lohnsteuer repository (Apache-2.0) mirrors the BMF's XML and generated Java for each year. The tariff method was read from that Java, and no code was copied.
 - **Statute, VZ 2024 to 2026.** BGBl. 2024 I Nr. 386 and Nr. 449, in `docs/references`.
 - **Draft, VZ 2004 and 2005.** The tariff is the § 32a text of the Haushaltsbegleitgesetz 2004 draft (BT-Drs. 15/1502, in `docs/references`). The draft moves the tariff of 2005 forward to VZ 2004, and the 2006 PAP has the same coefficients. The enacted text (BGBl. 2003 I S. 3076) is not archived yet, so these years are marked as draft.
-- **Zones of VZ 2003.** `rules/2003.toml` has them, with the 36 € table step. They come from the BMF tariff history (section 15) and the transcription above. The enacted text (BGBl. 1999 I S. 402) is not archived, so the zone citation rests on the transcription.
+- **Zones of VZ 2003.** `data/rules/2003.toml` has them, with the 36 € table step. They come from the BMF tariff history (section 15) and the transcription above. The enacted text (BGBl. 1999 I S. 402) is not archived, so the zone citation rests on the transcription.
 - **Not stored:** the repository's XML and Java files. Their origin at the BMF is not yet verified, because the bmf-steuerrechner.de site returned HTTP 503 during this work.
 
 How the coefficients were checked: every coefficient of VZ 2006 to 2023 was searched for in the text of its PAP, in the form the PAP prints it (for example `997,6` for 997,60). All were found. The structure was checked by the build: each zone starts where the previous one ends, with a tax difference of at most one euro. For VZ 2024 to 2026 the coefficients were read against the statute text. The Lohnsteuer repository was used only as a lead, not as a source.

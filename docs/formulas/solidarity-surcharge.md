@@ -18,7 +18,7 @@ The threshold is per year and per filing status. The joint threshold applies to 
 
 ## Years
 
-The thresholds and both rates are in `rules/<year>.toml` under `[solidarity]`, with the citation that sets them.
+The thresholds and both rates are in `data/rules/<year>.toml` under `[solidarity]`, with the citation that sets them.
 
 - **VZ 2004 and VZ 2006 to 2023:** the threshold is the `SOLZFREI` figure of the BMF payroll tables (Programmablaufplan, PAP) of the year, with the joint figure set by `KZTAB` (twice the single figure). The mitigation rate is the `SOLZMIN` formula of the same table. The statute text of these years is not archived, so the citations name the PAP and say so.
 - **VZ 2005:** the same threshold and mitigation rate, confirmed by the BMF calculator. Its PAP is not archived, so the citation names the calculator instead.

@@ -45,7 +45,7 @@ body:
     id: version
     attributes:
       label: Version and environment
-      description: The fiskus version (`Cargo.toml` or the release tag), and how you called it (Rust, the API, or the examples).
+      description: The fiskus version (`packages/rust/Cargo.toml` or the release tag), and how you called it (Rust, the API, or the examples).
   - type: checkboxes
     id: checks
     attributes:

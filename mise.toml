@@ -11,12 +11,16 @@ mdbook = "0.5.3"
 [env]
 COVERAGE_IGNORE_REGEX = '(scripts/|build\.rs)'
 
-[tasks.build]
-description = "Build the library, examples, tests and benches"
+# Rust tasks run in packages/rust. Shared tasks (docs, gates) run at the repository root.
+
+[tasks.rust-build]
+description = "Build the library, examples, tests and benches (packages/rust)"
+dir = "packages/rust"
 run = "cargo build --all-targets"
 
-[tasks.lint]
-description = "rustfmt, clippy and rustdoc with warnings denied, and cargo-deny"
+[tasks.rust-lint]
+description = "rustfmt, clippy and rustdoc with warnings denied, and cargo-deny (packages/rust)"
+dir = "packages/rust"
 run = [
   "cargo fmt --all -- --check",
   "cargo clippy --all-targets --all-features -- -D warnings",
@@ -24,50 +28,57 @@ run = [
   "cargo deny check",
 ]
 
-[tasks.test-unit]
-description = "Unit and property tests in src/"
+[tasks.rust-test-unit]
+description = "Unit and property tests in packages/rust/src/"
+dir = "packages/rust"
 run = "cargo test --lib"
 
-[tasks.test-doc]
-description = "Doc tests on public items"
+[tasks.rust-test-doc]
+description = "Doc tests on public items (packages/rust)"
+dir = "packages/rust"
 run = "cargo test --doc"
 
-[tasks.test-api]
-description = "Black-box tests of the public API in scripts/tests/public_api.rs"
+[tasks.rust-test-api]
+description = "Black-box tests of the public API in packages/rust/scripts/tests/public_api.rs"
+dir = "packages/rust"
 run = "cargo test --test public_api"
 
-[tasks.test-exhaustive]
-description = "Every whole euro from 0 to 2 000 000 for every year and filing, in release mode (scripts/tests/exhaustive.rs)"
+[tasks.rust-test-exhaustive]
+description = "Every whole euro from 0 to 2 000 000 for every year and filing, in release mode (packages/rust/scripts/tests/exhaustive.rs)"
+dir = "packages/rust"
 run = "cargo test --release --test exhaustive -- --nocapture"
 
-[tasks.test-proofs]
-description = "Kani proof harnesses in src/"
+[tasks.rust-test-proofs]
+description = "Kani proof harnesses in packages/rust/src/"
+dir = "packages/rust"
 run = [
   "cargo kani setup",
   "cargo kani",
 ]
 
-[tasks.test-all-local]
-description = "Every test category, except proofs and coverage"
+[tasks.rust-test-all-local]
+description = "Every Rust test category, except proofs and coverage"
+dir = "packages/rust"
 run = [
-  "mise run test-unit",
-  "mise run test-doc",
-  "mise run test-api",
-  "mise run test-exhaustive",
-  "mise run test-conformance",
+  "mise run rust-test-unit",
+  "mise run rust-test-doc",
+  "mise run rust-test-api",
+  "mise run rust-test-exhaustive",
+  "mise run rust-test-conformance",
   "cargo test --test guide_checks",
   "cargo run --example guide_charts -- --check",
 ]
 
-[tasks.test-all]
-description = "Every test category, except coverage"
+[tasks.rust-test-all]
+description = "Every Rust test category, except coverage"
 run = [
-  "mise run test-all-local",
-  "mise run test-proofs",
+  "mise run rust-test-all-local",
+  "mise run rust-test-proofs",
 ]
 
-[tasks.test-coverage]
-description = "Line coverage, fails below COVERAGE_MIN_LINES (default 90; writes target/llvm-cov/lcov.info)"
+[tasks.rust-test-coverage]
+description = "Line coverage, fails below COVERAGE_MIN_LINES (default 90; writes packages/rust/target/llvm-cov/lcov.info)"
+dir = "packages/rust"
 run = [
   "mkdir -p target/llvm-cov",
   "cargo llvm-cov --all-targets --no-report",
@@ -75,42 +86,50 @@ run = [
   "cargo llvm-cov report --summary-only --ignore-filename-regex \"$COVERAGE_IGNORE_REGEX\" --fail-under-lines \"${COVERAGE_MIN_LINES:-90}\"",
 ]
 
-[tasks.gates]
-description = "Every gate CI runs: lint, test-all, test-coverage, docs, package-check"
+[tasks.rust-gates]
+description = "Every Rust gate: lint, test-all, test-coverage, package-check"
 run = [
-  "mise run lint",
-  "mise run test-all",
-  "mise run test-coverage",
+  "mise run rust-lint",
+  "mise run rust-test-all",
+  "mise run rust-test-coverage",
+  "mise run rust-package-check",
+]
+
+[tasks.gates]
+description = "Every gate CI runs: rust-gates and docs"
+run = [
+  "mise run rust-gates",
   "mise run docs",
-  "mise run package-check",
 ]
 
 [tasks.local-gate]
 description = "Every gate, except the Kani proofs"
 run = [
-  "mise run lint",
-  "mise run test-all-local",
-  "mise run test-coverage",
+  "mise run rust-lint",
+  "mise run rust-test-all-local",
+  "mise run rust-test-coverage",
   "mise run docs",
-  "mise run package-check",
+  "mise run rust-package-check",
 ]
 
-[tasks.bench]
-description = "Criterion benchmarks in scripts/bench (writes target/criterion). Measures, does not gate"
+[tasks.rust-bench]
+description = "Criterion benchmarks in packages/rust/scripts/bench (writes packages/rust/target/criterion). Measures, does not gate"
+dir = "packages/rust"
 run = "./scripts/bench/run.sh"
 
-[tasks.bench-summary]
-description = "Summarize Criterion throughput from target/criterion into a markdown table"
+[tasks.rust-bench-summary]
+description = "Summarize Criterion throughput from packages/rust/target/criterion into a markdown table"
+dir = "packages/rust"
 run = "./scripts/bench/summary.sh"
 
 [tasks.docs]
-description = "Build the docs book into target/book, from a clean output directory"
+description = "Build the docs book into target/book (repository root), from a clean output directory"
 run = [
   "rm -rf target/book",
   "mdbook build",
-  "RUSTDOCFLAGS=\"-D warnings\" cargo doc --no-deps --all-features",
+  "RUSTDOCFLAGS=\"-D warnings\" cargo doc --no-deps --all-features --manifest-path packages/rust/Cargo.toml",
   "mkdir -p target/book/api",
-  "cp -R target/doc/. target/book/api/",
+  "cp -R packages/rust/target/doc/. target/book/api/",
   "test -f target/book/index.html",
   "test -f target/book/api/fiskus/index.html",
 ]
@@ -123,32 +142,38 @@ run = "mdbook serve --open"
 description = "Remove the docs book (target/book)"
 run = "rm -rf target/book"
 
-[tasks.charts]
+[tasks.rust-charts]
 description = "Regenerate the guide charts in docs/guides/assets/charts and the tariff tables in docs/formulas"
+dir = "packages/rust"
 run = "cargo run --example guide_charts"
 
-[tasks.run-example-income-tax]
-description = "Run examples/income_tax.rs"
+[tasks.rust-run-example-income-tax]
+description = "Run packages/rust/examples/income_tax.rs"
+dir = "packages/rust"
 run = "cargo run --example income_tax"
 
-[tasks.run-example-explain-tax]
-description = "Run examples/explain_tax.rs"
+[tasks.rust-run-example-explain-tax]
+description = "Run packages/rust/examples/explain_tax.rs"
+dir = "packages/rust"
 run = "cargo run --example explain_tax"
 
-[tasks.test-conformance]
-description = "Conformance tests and scoreboard (scripts/conformance). Year options via CONFORMANCE_YEARS, default all"
+[tasks.rust-test-conformance]
+description = "Conformance tests and scoreboard (packages/rust/scripts/conformance). Year options via CONFORMANCE_YEARS, default all"
+dir = "packages/rust"
 run = "cargo test --test conformance -- --nocapture"
 
-[tasks.conformance-cases]
+[tasks.rust-conformance-cases]
 description = "Fetch BMF results for generated cases: YEAR=2026 KIND=kinks|samples COUNT=50, DRY_RUN=1 to probe without writing"
+dir = "packages/rust"
 run = "mkdir -p target/conformance && cargo run -q --example conformance_points -- \"$YEAR\" \"$KIND\" \"${COUNT:-50}\" > target/conformance/cases.csv && scripts/conformance/fetch.sh ${DRY_RUN:+--dry-run} < target/conformance/cases.csv"
 
-[tasks.package-check]
+[tasks.rust-package-check]
 description = "Check the packaged crate: cargo publish --dry-run, cargo package (writes the .crate), size under 200 KB, no forbidden paths"
+dir = "packages/rust"
 run = [
   "rm -f target/package/fiskus-*.crate",
   "cargo publish --dry-run --allow-dirty",
   "cargo package --allow-dirty",
-  "test \"$(stat -f%z target/package/fiskus-*.crate)\" -lt 204800",
+  "test \"$(cat target/package/fiskus-*.crate | wc -c | tr -d ' ')\" -lt 204800",
   "! cargo package --list --allow-dirty | grep -E '^(tests/|benches/|examples/|scripts/|fixtures/|docs/(internal|contributing|guides|formulas|references)/|\\.github/)'",
 ]

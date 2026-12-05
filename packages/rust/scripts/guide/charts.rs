@@ -58,7 +58,7 @@ fn main() -> ExitCode {
 
 fn run() -> Result<ExitCode> {
     let check = std::env::args().skip(1).any(|arg| arg == "--check");
-    let docs = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs");
+    let docs = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs");
     let charts: [(&str, Render); 11] = [
         ("calendar", calendar_months),
         ("layers", layers_stack),
@@ -129,7 +129,7 @@ fn run() -> Result<ExitCode> {
 /// The coefficient tables of `docs/formulas/tariff.md`, read from the same data as the code.
 fn tariff_coefficients() -> Result<String> {
     let mut out = String::from(
-        "<!-- Generated from rules/ by scripts/guide/charts.rs (make charts). Do not edit by hand. -->\n\n",
+        "<!-- Generated from data/rules/ by packages/rust/scripts/guide/charts.rs (make rust-charts). Do not edit by hand. -->\n\n",
     );
     out += "| VZ | Basic allowance (€) | Tariff citation | Archived copy |\n|---|---|---|---|\n";
     for year in TaxYear::ALL {
@@ -893,7 +893,7 @@ fn solidarity_breakdown_table() -> Result<String> {
         })
     };
     let mut out = String::from(
-        "<!-- Generated from rules/ by scripts/guide/charts.rs (make charts). Do not edit by hand. -->\n\n",
+        "<!-- Generated from data/rules/ by packages/rust/scripts/guide/charts.rs (make rust-charts). Do not edit by hand. -->\n\n",
     );
     out += "| Point | Income tax (€) | Taxable income, single filer (€) |\n|---|---|---|\n";
     let _ = writeln!(
@@ -922,7 +922,7 @@ fn rect(x: f64, y: f64, width: f64, height: f64, ink: &str) -> String {
 fn tax_by_income_table() -> Result<String> {
     let year = sample_year();
     let mut out = String::from(
-        "<!-- Generated from rules/ by scripts/guide/charts.rs (make charts). Do not edit by hand. -->\n\n",
+        "<!-- Generated from data/rules/ by packages/rust/scripts/guide/charts.rs (make rust-charts). Do not edit by hand. -->\n\n",
     );
     out += "| Taxable income, single filer (€) | Income tax (€) | Average rate | Marginal rate |\n|---|---|---|---|\n";
     for euros in [

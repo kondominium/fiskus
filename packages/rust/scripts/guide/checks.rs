@@ -45,8 +45,14 @@ struct Reference {
     reference: String,
 }
 
+// The crate root (packages/rust): src/ and the rules it embeds through `rules` (a symlink to data/rules).
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+// The repository root: docs/, .agents/ and the README.
+fn repo_root() -> PathBuf {
+    fs::canonicalize(root().join("../..")).expect("repository root")
 }
 
 fn read(path: &Path) -> String {
@@ -67,12 +73,12 @@ fn latest_rule_file() -> PathBuf {
 }
 
 fn coverage() -> Coverage {
-    let path = root().join("docs/guides/coverage.toml");
+    let path = repo_root().join("docs/guides/coverage.toml");
     toml::from_str(&read(&path)).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
 
 fn page(file: &str) -> String {
-    read(&root().join("docs").join(file))
+    read(&repo_root().join("docs").join(file))
 }
 
 // Article numbers cited as `§ 32a` or `§ 26 EStG`, without the `§`.
@@ -126,7 +132,7 @@ fn euros(value: i128) -> String {
 
 #[test]
 fn every_guide_page_is_listed_and_every_listed_page_exists() {
-    let on_disk: BTreeSet<String> = fs::read_dir(root().join("docs/guides"))
+    let on_disk: BTreeSet<String> = fs::read_dir(repo_root().join("docs/guides"))
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .filter(|path| path.extension().and_then(|e| e.to_str()) == Some("md"))
@@ -209,7 +215,7 @@ fn parameter_references_exist() {
             );
             let basename = reference.trim_start_matches(base);
             assert!(
-                root().join("docs/references").join(basename).is_file(),
+                repo_root().join("docs/references").join(basename).is_file(),
                 "{}: [{name}] reference {reference} has no local file",
                 path.display(),
             );
@@ -249,7 +255,7 @@ fn every_guide_page_has_exactly_one_icon() {
             "{}: the icon must sit above the H1 so it floats left of the title",
             chapter.file
         );
-        let icon = root().join("docs/guides/assets/icons").join(icons[0]);
+        let icon = repo_root().join("docs/guides/assets/icons").join(icons[0]);
         assert!(
             icon.exists(),
             "{}: missing {}",
@@ -279,7 +285,11 @@ fn every_illustration_is_labelled_as_one() {
             else {
                 continue;
             };
-            let svg = read(&root().join("docs/guides/assets/illustrations").join(name));
+            let svg = read(
+                &repo_root()
+                    .join("docs/guides/assets/illustrations")
+                    .join(name),
+            );
             assert!(
                 svg.contains("<title>Illustration"),
                 "{}: {name} must be titled as an illustration",
@@ -295,9 +305,9 @@ fn every_illustration_is_labelled_as_one() {
 // by `make charts` starts with a `<!-- Generated` marker and is checked by the drift check instead.
 fn language_pages() -> Vec<PathBuf> {
     let mut found = Vec::new();
-    files_under(&root().join("docs"), "md", &mut found);
-    files_under(&root().join(".agents/skills"), "md", &mut found);
-    found.push(root().join("README.md"));
+    files_under(&repo_root().join("docs"), "md", &mut found);
+    files_under(&repo_root().join(".agents/skills"), "md", &mut found);
+    found.push(repo_root().join("README.md"));
     found.retain(|path| !read(path).starts_with("<!-- Generated"));
     found.sort();
     found
@@ -419,7 +429,7 @@ fn breaches(rule: fn(&str) -> Vec<&'static str>) -> Vec<String> {
     let mut found = Vec::new();
     for page in language_pages() {
         let relative = page
-            .strip_prefix(root())
+            .strip_prefix(repo_root())
             .unwrap_or(&page)
             .display()
             .to_string();

@@ -8,14 +8,14 @@ Run tests through their `make` target, never a raw `cargo test`, so the flags ma
 
 | Target | Runs | Use it for |
 |---|---|---|
-| `make test-unit` | Unit and property tests in `src/` | The quick loop while coding |
-| `make test-doc` | Doc tests | Doc examples |
-| `make test-api` | `scripts/tests/public_api.rs` | What users import, errors, conversions |
-| `make test-proofs` | Kani proofs in `src/` | Pure functions over a stated bound |
-| `make test-all` | All of the above, except coverage | Before handover |
-| `make test-coverage` | Line coverage, fails below 90% | Before handover |
-| `make test-conformance` | Calculator conformance cases, per tax year, with a scoreboard | Part of `make test-all`, so `make gates` and CI. Every case matches the calculator, with no open problems listed |
-| `make bench` | Criterion benchmarks | Hot-path changes. Not a gate |
+| `make rust-test-unit` | Unit and property tests in `packages/rust/src/` | The quick loop while coding |
+| `make rust-test-doc` | Doc tests | Doc examples |
+| `make rust-test-api` | `packages/rust/scripts/tests/public_api.rs` | What users import, errors, conversions |
+| `make rust-test-proofs` | Kani proofs in `packages/rust/src/` | Pure functions over a stated bound |
+| `make rust-test-all` | All of the above, except coverage | Before handover |
+| `make rust-test-coverage` | Line coverage, fails below 90% | Before handover |
+| `make rust-test-conformance` | Calculator conformance cases, per tax year, with a scoreboard | Part of `make rust-test-all`, so `make gates` and CI. Every case matches the calculator, with no open problems listed |
+| `make rust-bench` | Criterion benchmarks | Hot-path changes. Not a gate |
 
 ## The test pyramid
 
@@ -24,12 +24,12 @@ Each layer answers one question, and a test belongs to the lowest layer that can
 | Layer | Question it answers | Where | Must not |
 |---|---|---|---|
 | Unit | Does this function do what its rule says, on a small case? | `#[cfg(test)] mod tests` beside the code | Pin a figure of a real year |
-| Property | Does the rule hold for every input in a range? | `proptest` in the same modules, and `tests/` for the public API | Pin a figure of a real year |
+| Property | Does the rule hold for every input in a range? | `proptest` in the same modules, and `packages/rust/scripts/tests/` for the public API | Pin a figure of a real year |
 | Proof (Kani) | Does this pure function hold for every input in a bound? | `#[cfg(kani)] mod verification` | Be unbounded. Each proof states its bound |
-| API | Does the public contract behave as documented? | `scripts/tests/public_api.rs`, `fiskus::` paths only | Use internal modules |
+| API | Does the public contract behave as documented? | `packages/rust/scripts/tests/public_api.rs`, `fiskus::` paths only | Use internal modules |
 | Doc | Does each example compile and run? | `///` examples on public items | Show a figure that a change would silently break |
-| Guide | Do the guide and the rules agree? | `scripts/guide/checks.rs` and the chart drift check | Be worked around. Extend it for a new rule |
-| Conformance | Does fiskus match the BMF calculator for chosen incomes? | `scripts/conformance/`, fixtures in `tests/fixtures/conformance/`. Part of `make test-all` | Pin a figure in the other layers. Add cases only through the fetch scripts |
+| Guide | Do the guide and the rules agree? | `packages/rust/scripts/guide/checks.rs` and the chart drift check | Be worked around. Extend it for a new rule |
+| Conformance | Does fiskus match the BMF calculator for chosen incomes? | `packages/rust/scripts/conformance/`, fixtures in `data/conformance/`. Part of `make rust-test-all` | Pin a figure in the other layers. Add cases only through the fetch scripts |
 
 **Figures belong to conformance.** The unit, property, proof and API layers use the rule data and the properties of the tariff, never a fixed figure for a year. The tests run for every year in `TaxYear::ALL`, so a new year is covered without an edit. Fixed figures wait for the conformance layer, where they are checked against the BMF calculator.
 
@@ -64,10 +64,10 @@ assert_eq!(assess(year, &joint(2_471_200)).unwrap().income_tax, Cents::from_euro
 | Change | Add |
 |---|---|
 | New tariff rule or zone | A page in `docs/formulas/` first. A property that the rule holds for every year. A Kani harness if the function is pure. A public test if users see it. A guide update. The fixed figures wait for conformance |
-| New public item | A `///` doc with units and errors, a doc example, and a `tests/` test that calls it. An example in `examples/` if it is a new entry point |
+| New public item | A `///` doc with units and errors, a doc example, and a test in `packages/rust/scripts/tests/` that calls it. An example in `packages/rust/examples/` if it is a new entry point |
 | New error variant | A test for its `Display` text, a test that returns it, and an example |
 | Bug fix | A failing test that reproduces the bug, committed with the fix |
-| Parameter value change | The `rules/` citation and source, the formula page and the guide. The properties need no edit |
+| Parameter value change | The `data/rules/` citation and source, the formula page and the guide. The properties need no edit |
 | Refactor with no behaviour change | Nothing new. The existing tests must pass. Do not add tests that only pin internals |
 | Docs only | The guide checks. New tests only if a claim changed |
 
@@ -77,12 +77,12 @@ assert_eq!(assess(year, &joint(2_471_200)).unwrap().income_tax, Cents::from_euro
 - Property tests: one or two properties per rule. Keep the input ranges bounded, so a failing case is readable.
 - Kani harnesses: only for pure functions, with the bound stated in a comment. Keep each bound small enough that the proof runs in CI.
 - `#[ignore]` without a linked issue. Ignored tests hide gaps.
-- A test that reads a file or TOML. The library reads no files at runtime. The guide checks are the exception, because they compare docs with `rules/`.
+- A test that reads a file or TOML. The library reads no files at runtime. The guide checks are the exception, because they compare docs with `data/rules/`.
 - Asserting on `Debug` output. Assert values and `Display` text, which users see.
 
 ## Benchmarks
 
-Benchmarks in `scripts/bench/tariff.rs`, registered as the `tariff` bench in `Cargo.toml`, measure the calculation path for speed. They assert nothing and do not gate a change. The `nightly` workflow runs them and writes the throughput to the job summary. The published figures and the reasons for them are in [Benchmarks](../internal/benchmarks.md).
+Benchmarks in `packages/rust/scripts/bench/tariff.rs`, registered as the `tariff` bench in `packages/rust/Cargo.toml`, measure the calculation path for speed. They assert nothing and do not gate a change. The `nightly` workflow runs them and writes the throughput to the job summary. The published figures and the reasons for them are in [Benchmarks](../internal/benchmarks.md).
 
 ### When to add one
 
@@ -103,10 +103,10 @@ Benchmarks in `scripts/bench/tariff.rs`, registered as the `tariff` bench in `Ca
 - Take inputs from the statute boundaries and interior values, not from fiskus's own outputs.
 - Keep inputs fixed, so runs are comparable.
 - Group cases under the public function's name.
-- Benchmarks compile under `make lint`, since clippy runs with `--all-targets`. A broken benchmark fails the lint.
+- Benchmarks compile under `make rust-lint`, since clippy runs with `--all-targets`. A broken benchmark fails the lint.
 
 ### Running and recording
 
-- `make bench` writes the criterion report to `target/criterion`. Criterion prints the change against the last run, so compare before and after a hot-path change.
+- `make rust-bench` writes the criterion report to `packages/rust/target/criterion`. Criterion prints the change against the last run, so compare before and after a hot-path change.
 - A change that moves the hot path also updates the figures in `docs/internal/benchmarks.md` and the performance figure in the `README.md` tagline. The two must agree.
-- Peak memory is the maximum resident set size of the benchmark process, as `scripts/bench/run.sh` records it. On macOS that count includes shared system libraries, so it is an upper bound. Build the bench binary with `mise exec -- cargo bench --bench tariff --no-run`. The last line of that output names the executable. Run `/usr/bin/time -l <executable> --bench --profile-time 10` and read the **peak memory footprint** line. Do not publish the **maximum resident set size** line, since it counts shared system libraries.
+- Peak memory is the maximum resident set size of the benchmark process, as `packages/rust/scripts/bench/run.sh` records it. On macOS that count includes shared system libraries, so it is an upper bound. Build the bench binary with `mise exec -- cargo bench --bench tariff --no-run`. The last line of that output names the executable. Run `/usr/bin/time -l <executable> --bench --profile-time 10` and read the **peak memory footprint** line. Do not publish the **maximum resident set size** line, since it counts shared system libraries.

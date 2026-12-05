@@ -6,7 +6,7 @@ The order is deliberate. Each milestone depends on the ones before it. The build
 
 ## 1. Basic allowance for every tax year
 
-**Done:** each listed year has a `rules/<year>.toml` with its basic allowance, citation, source and retrieval date. The build checks every file. The listed years are in `TaxYear::ALL`.
+**Done:** each listed year has a `data/rules/<year>.toml` with its basic allowance, citation, source and retrieval date. The build checks every file. The listed years are in `TaxYear::ALL`.
 
 **Still to do:**
 
@@ -27,7 +27,7 @@ The order is deliberate. Each milestone depends on the ones before it. The build
 
 ## 4. Income tax from taxable income to total tax
 
-**Done:** the tariff of § 32a Abs. 1 EStG for every listed year that has zones, for single and for joint filers. Average (effective) and marginal tax rates. Zone explanations through `explain`. The solidarity surcharge (§ 4 SolZG) for VZ 2004 to 2026, with the free threshold (§ 3 Abs. 3 SolZG) and the mitigation rate of each year from `rules/`. For VZ 2004 to 2023 the figures come from the BMF payroll tables, not the statute text. The exhaustive sweep (`scripts/tests/exhaustive.rs`) checks every whole euro up to 2 000 000 for each year and filing status.
+**Done:** the tariff of § 32a Abs. 1 EStG for every listed year that has zones, for single and for joint filers. Average (effective) and marginal tax rates. Zone explanations through `explain`. The solidarity surcharge (§ 4 SolZG) for VZ 2004 to 2026, with the free threshold (§ 3 Abs. 3 SolZG) and the mitigation rate of each year from `data/rules/`. For VZ 2004 to 2023 the figures come from the BMF payroll tables, not the statute text. The exhaustive sweep (`packages/rust/scripts/tests/exhaustive.rs`) checks every whole euro up to 2 000 000 for each year and filing status.
 
 **Still to do:**
 
@@ -42,7 +42,7 @@ The order is deliberate. Each milestone depends on the ones before it. The build
 **Goal:** find bugs by comparing fiskus with the results of the Federal Ministry of Finance (Bundesministerium der Finanzen, BMF) calculator. The unit, property and proof layers stay free of fixed figures per year.
 
 - The euro years come first, 2002 to 2026. Each year has at least 300 BMF results for chosen incomes, with a target of 500. The BMF has confirmed that fiskus may use its output as test data, at one request per second or less.
-- Run the cases as conformance tests, with one test for all tax years. `make test-conformance` prints a scoreboard per tax year. Each difference is a bug to fix. The test is green, with no open problems.
+- Run the cases as conformance tests, with one test for all tax years. `make rust-test-conformance` prints a scoreboard per tax year. Each difference is a bug to fix. The test is green, with no open problems.
 - The checkpoint is done when every case in the euro years matches the calculator to the cent.
 - Then return to 1958. That needs a currency decision for the Deutsche Mark amounts, and the zone starts and parameters of each older year, checked against the calculator.
 - The details are in [conformance](internal/testing/README.md).

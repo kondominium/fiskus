@@ -48,7 +48,7 @@ The arrow on the left shows the cost to run, which rises towards the top. The ba
 
 **In theory.** Kani is a bounded model checker. It turns the Rust code into a logical model and asks a solver whether any input breaks the property. Inside the bound, the answer is exact. Kani's own documentation describes its proof harnesses as similar to property-based test harnesses, with the difference that they cover all inputs. A wider bound is a stronger claim, so the bounds can grow over time.
 
-**In practice.** fiskus uses Kani for three things: each pure formula does exactly what the formula says, for every input in its bound; the arithmetic is checked, so an overflow is an error and never a wrong tax; and the types behave consistently at their edges, such as money that saturates instead of wrapping. The proofs are in `src/` next to the code they check, and each states its bound in a comment. A proof is dropped where the solver cannot finish it: the floor of a 128-bit fraction is a property test instead. Kani does not prove panic-freedom over the full `i128` range: that comes from the checked arithmetic, which the unit tests exercise with the largest values.
+**In practice.** fiskus uses Kani for three things: each pure formula does exactly what the formula says, for every input in its bound; the arithmetic is checked, so an overflow is an error and never a wrong tax; and the types behave consistently at their edges, such as money that saturates instead of wrapping. The proofs are in `packages/rust/src/` next to the code they check, and each states its bound in a comment. A proof is dropped where the solver cannot finish it: the floor of a 128-bit fraction is a property test instead. Kani does not prove panic-freedom over the full `i128` range: that comes from the checked arithmetic, which the unit tests exercise with the largest values.
 
 A proof does not extrapolate from examples. Checking ten thousand inputs and checking the whole bound are different claims, and only the second one is a proof. Proofs suit small functions with a clear boundary. Where a rule is too large for a proof to finish, property tests carry it.
 
@@ -87,7 +87,7 @@ This is how the library is built stone by stone. Each change is added only when 
 
 ## Limits
 
-- The largest risk is the reading of the statute. The tests check consistency with `rules/`. Conformance checks the data against BMF results, but it does not replace that reading.
+- The largest risk is the reading of the statute. The tests check consistency with `data/rules/`. Conformance checks the data against BMF results, but it does not replace that reading.
 - Kani proofs hold inside their bounds.
 - Property tests sample, and unit tests check named cases.
 - Coverage shows what ran, not what is right.

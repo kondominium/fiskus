@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.100"
 license = "AGPL-3.0-only"
 repository = "https://github.com/kondominium/fiskus"
-readme = "docs/README.md"
+readme = "README.md"
 description = "Einkommensteuer (German income tax) reference engine. Not official BMF software."
 keywords = ["tax", "einkommensteuer", "germany", "reference"]
 categories = ["finance"]
@@ -18,9 +18,9 @@ include = [
     "/build.rs",
     "/rules/**/*.toml",
     "/Cargo.toml",
-    "/docs/README.md",
-    "/docs/changelog.md",
-    "/docs/logos/fiskus-light-mode-on-white.svg",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/logos/fiskus-light-mode-on-white.svg",
     "/LICENSE*",
 ]
 

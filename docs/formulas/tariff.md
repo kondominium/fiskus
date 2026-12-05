@@ -1,6 +1,6 @@
 # Tariff (Tarif), § 32a EStG
 
-The tariff turns taxable income (zu versteuerndes Einkommen, zvE) into income tax. It has a zero zone, the basic allowance (Grundfreibetrag, see [the basic allowance](grundfreibetrag.md)), and progressive zones after it. The formulas are the same in every year. The thresholds and coefficients differ by year, and they are listed below, read from `rules/`.
+The tariff turns taxable income (zu versteuerndes Einkommen, zvE) into income tax. It has a zero zone, the basic allowance (Grundfreibetrag, see [the basic allowance](grundfreibetrag.md)), and progressive zones after it. The formulas are the same in every year. The thresholds and coefficients differ by year, and they are listed below, read from `data/rules/`.
 
 ## Statute
 
@@ -56,7 +56,7 @@ $$
 
 ## Coefficients by year
 
-The tables are generated from `rules/` by `make charts`, so they match the code. Do not edit them by hand.
+The tables are generated from `data/rules/` by `make rust-charts`, so they match the code. Do not edit them by hand.
 
 {{#include tariff-coefficients.md}}
 

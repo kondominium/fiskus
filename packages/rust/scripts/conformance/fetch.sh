@@ -4,14 +4,14 @@
 #
 # Fetches the BMF income tax calculator (Einkommensteuerrechner) for each case on stdin, and appends the results
 # to tests/fixtures/conformance/<year_option>.csv. A case is one line: year_option,filing_status,taxable_income_cents,role.
-# scripts/conformance/points.rs writes them. A case whose filing status and income the fixture already has is
+# packages/rust/scripts/conformance/points.rs writes them. A case whose filing status and income the fixture already has is
 # skipped, so a rerun resumes where it stopped. With --dry-run nothing is written: each case is printed with the
-# calculator's answer, which is how a probe checks a question. Raw result pages go to target/conformance/raw/.
+# calculator's answer, which is how a probe checks a question. Raw result pages go to packages/rust/target/conformance/raw/.
 # With --solidarity the result page's Solidaritätszuschlag row is read too. A row without it has an empty
 # solidarity_cents column, and the tests check only the rows that have one.
 # The pace is fixed at one request per second.
 #
-# Usage: cargo run -q --example conformance_points -- <year_option|all> <kinks|samples|solidarity> | scripts/conformance/fetch.sh [--solidarity] [--dry-run]
+# Usage: cargo run -q --example conformance_points -- <year_option|all> <kinks|samples|solidarity> | packages/rust/scripts/conformance/fetch.sh [--solidarity] [--dry-run]
 set -euo pipefail
 
 dry_run=0

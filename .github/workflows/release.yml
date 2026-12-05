@@ -16,11 +16,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: verify the tag matches Cargo.toml
+      - name: verify the tag matches packages/rust/Cargo.toml
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' packages/rust/Cargo.toml | head -1)"
           test "$tag" = "v$version"
       - name: verify the tagged commit is on main
         run: |
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v2
       - run: make gates
-      - run: make package-check
+      - run: make rust-package-check
 
   build-platforms:
     name: build on ${{ matrix.os }}
@@ -51,9 +51,13 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      # Git on Windows checks symlinks out as plain text unless this is set. packages/rust/rules and the fixture links depend on them.
+      - name: enable git symlinks
+        run: git config --global core.symlinks true
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v2
       - run: cargo build --all-targets
+        working-directory: packages/rust
 
   publish-crate:
     name: publish to crates.io
@@ -67,6 +71,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v2
       - name: publish
+        working-directory: packages/rust
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: mise exec -- cargo publish

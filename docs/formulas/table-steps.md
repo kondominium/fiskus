@@ -40,16 +40,16 @@ The halving comes first, and the table step applies to the half. For example, a 
 
 ## Implementation
 
-- `rules/2003.toml` has the `[table_step]` table, with `width_eur = 36` and `added_eur = 18`, and its citation.
-- `build.rs` checks each table step, and checks the zones on the stepped basis. Every zone must start at a block edge. The tax may move by one block at a zone start, where the basis moves by a whole block.
-- `src/tariff.rs` applies the step in `table_basis`, after the zero-zone check. `Explanation::tariff_basis_eur` reports the stepped basis.
+- `data/rules/2003.toml` has the `[table_step]` table, with `width_eur = 36` and `added_eur = 18`, and its citation.
+- `packages/rust/build.rs` checks each table step, and checks the zones on the stepped basis. Every zone must start at a block edge. The tax may move by one block at a zone start, where the basis moves by a whole block.
+- `packages/rust/src/tariff.rs` applies the step in `table_basis`, after the zero-zone check. `Explanation::tariff_basis_eur` reports the stepped basis.
 
 ## Evidence
 
 - Unit test `year_2003_rounds_the_basis_to_its_block_before_the_zones` pins the boundary values, taken from the reading above.
 - Property `tax_is_flat_inside_each_table_block` checks that the tax is constant inside each block, and rises by at most one euro per euro of block.
 - Kani proof `table_step_keeps_the_basis_within_its_block_and_monotone` checks that the stepped basis stays within its block, and never decreases.
-- Conformance: the BMF option 2002 (2002 to 2003) gives 500 of 500 matches with `make test-conformance YEARS=2002`.
+- Conformance: the BMF option 2002 (2002 to 2003) gives 500 of 500 matches with `make rust-test-conformance YEARS=2002`.
 
 ## Not yet in fiskus
 

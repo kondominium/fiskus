@@ -6,7 +6,7 @@ Send reports by email to **security@kondominium.app**. Do not open a public issu
 
 Please include:
 
-- the fiskus version (`Cargo.toml`, or the release tag)
+- the fiskus version (`packages/rust/Cargo.toml`, or the release tag)
 - the steps to reproduce, or the input that triggers the problem
 
 ## Other problems

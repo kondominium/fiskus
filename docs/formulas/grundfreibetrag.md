@@ -1,6 +1,6 @@
 # Basic allowance (Grundfreibetrag), § 32a EStG
 
-The basic allowance is the first zone of the tariff, and its tax is zero. It is the amount in `rules/<year>.toml` under `[basic_allowance]`, and `basic_allowance_eur(year)` returns it.
+The basic allowance is the first zone of the tariff, and its tax is zero. It is the amount in `data/rules/<year>.toml` under `[basic_allowance]`, and `basic_allowance_eur(year)` returns it.
 
 ## Rule
 

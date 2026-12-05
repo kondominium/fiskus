@@ -10,6 +10,7 @@
 # Using
 
 - [Usage](usage/README.md)
+  - [Rust](usage/rust.md)
 - [Formulas](formulas/README.md)
   - [Basic allowance](formulas/grundfreibetrag.md)
   - [Tariff](formulas/tariff.md)

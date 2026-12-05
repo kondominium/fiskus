@@ -6,12 +6,12 @@ Prepare a fiskus release. Agents run `make release VERSION=…` and hand over th
 
 1. Check the pre-release checklist below.
 2. Run `make release VERSION=x.y.z`.
-3. Hand over the staged files (`Cargo.toml`, `Cargo.lock`, `docs/changelog.md`), the gate result, and the printed commit title and tag and push commands.
+3. Hand over the staged files (`packages/rust/Cargo.toml`, `packages/rust/Cargo.lock`, `docs/changelog.md`), the gate result, and the printed commit title and tag and push commands.
 
 ## Pre-release checklist
 
 - Conformance all green. The conformance test has no list of open problems: every case matches the calculator, or the gate fails.
-- The guide and charts regenerated (`make charts`).
+- The guide and charts regenerated (`make rust-charts`).
 - `scripts/release/changelog.sh check` passes.
 - `cargo semver-checks` run (skipped automatically until the crate is on crates.io).
 

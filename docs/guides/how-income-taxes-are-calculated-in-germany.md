@@ -42,7 +42,7 @@ A tax year can still be claimed for a while after it ends. A person generally ha
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `assess` returns the tax under the rules of the `TaxYear` it is given, and `TaxYear::from_year` returns `None` for a calendar year that is not listed. fiskus lists the years from 2003 on, the earliest year for which it has rules ([Quick start](../usage/README.md#quick-start)).
+**How fiskus deals with that:** `assess` returns the tax under the rules of the `TaxYear` it is given, and `TaxYear::from_year` returns `None` for a calendar year that is not listed. fiskus lists the years from 2003 on, the earliest year for which it has rules ([Quick start](../usage/rust.md#quick-start)).
 
 </div>
 
@@ -66,7 +66,7 @@ Once taxable income is known, the first question is how much of it is tax-free a
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** fiskus does not compute deductions today. It takes taxable income (zvE) as the input. `assess` rounds that amount down to whole euros, applies the tariff, and returns the income tax. It rejects a negative amount ([Inputs](../usage/README.md#inputs), [Errors](../usage/README.md#errors)).
+**How fiskus deals with that:** fiskus does not compute deductions today. It takes taxable income (zvE) as the input. `assess` rounds that amount down to whole euros, applies the tariff, and returns the income tax. It rejects a negative amount ([Inputs](../usage/rust.md#inputs), [Errors](../usage/rust.md#errors)).
 
 </div>
 
@@ -110,7 +110,7 @@ The yearly amounts are written into the statute itself. The basic allowance and 
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `basic_allowance_eur` returns the basic allowance of a year in whole euros, and `assess` returns 0 € for any taxable income up to it ([Quick start](../usage/README.md#quick-start)).
+**How fiskus deals with that:** `basic_allowance_eur` returns the basic allowance of a year in whole euros, and `assess` returns 0 € for any taxable income up to it ([Quick start](../usage/rust.md#quick-start)).
 
 </div>
 
@@ -139,7 +139,7 @@ The tax law works with whole euros. Taxable income is rounded down to whole euro
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `assess` rounds the taxable income down to whole euros before the tariff applies. Amounts are stored as whole cents, so the rounding is exact ([Inputs](../usage/README.md#inputs)).
+**How fiskus deals with that:** `assess` rounds the taxable income down to whole euros before the tariff applies. Amounts are stored as whole cents, so the rounding is exact ([Inputs](../usage/rust.md#inputs)).
 
 </div>
 
@@ -191,7 +191,7 @@ $$
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `assess` takes a `TaxYear` and a `FilingUnit` with its `FilingStatus`, and returns the income tax as an `Assessment` ([Inputs](../usage/README.md#inputs)).
+**How fiskus deals with that:** `assess` takes a `TaxYear` and a `FilingUnit` with its `FilingStatus`, and returns the income tax as an `Assessment` ([Inputs](../usage/rust.md#inputs)).
 
 </div>
 
@@ -241,7 +241,7 @@ Linear zones have a = 0.
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `tariff_zones` returns the zones of a year with their coefficients, `assess` returns the number of the zone that applies, and `explain` returns the zone with the unrounded tax and the citation of the year's tariff ([Rates and explanations](../usage/README.md#rates-and-explanations)).
+**How fiskus deals with that:** `tariff_zones` returns the zones of a year with their coefficients, `assess` returns the number of the zone that applies, and `explain` returns the zone with the unrounded tax and the citation of the year's tariff ([Rates and explanations](../usage/rust.md#rates-and-explanations)).
 
 </div>
 
@@ -323,7 +323,7 @@ $$
 
 {{#include assets/callouts/lightbulb.svg}}
 
-**How fiskus deals with that:** `assess` returns `average_rate` and `marginal_rate` as fractions of one, and `solidarity_surcharge` returns the surcharge in cents, or `None` for a year without a threshold ([Rates and explanations](../usage/README.md#rates-and-explanations), [Solidarity surcharge](../usage/README.md#solidarity-surcharge)).
+**How fiskus deals with that:** `assess` returns `average_rate` and `marginal_rate` as fractions of one, and `solidarity_surcharge` returns the surcharge in cents, or `None` for a year without a threshold ([Rates and explanations](../usage/rust.md#rates-and-explanations), [Solidarity surcharge](../usage/rust.md#solidarity-surcharge)).
 
 </div>
 
@@ -373,7 +373,7 @@ The last section shows how fiskus turns these rules into code. Each box links ba
 
 {{#include assets/callouts/shield-check.svg}}
 
-**Errors, not guesses:** a negative income is an error, not a zero tax, and fiskus does not estimate figures for a year it does not list. See [Errors](../usage/README.md#errors).
+**Errors, not guesses:** a negative income is an error, not a zero tax, and fiskus does not estimate figures for a year it does not list. See [Errors](../usage/rust.md#errors).
 
 </div>
 
@@ -381,7 +381,7 @@ The last section shows how fiskus turns these rules into code. Each box links ba
 
 {{#include assets/callouts/code.svg}}
 
-**Code references:** `assess` returns the income tax and the rates, `explain` returns the steps, and `basic_allowance_eur` and `tariff_zones` return the parameters. See [Quick start](../usage/README.md#quick-start) and [Rates and explanations](../usage/README.md#rates-and-explanations).
+**Code references:** `assess` returns the income tax and the rates, `explain` returns the steps, and `basic_allowance_eur` and `tariff_zones` return the parameters. See [Quick start](../usage/rust.md#quick-start) and [Rates and explanations](../usage/rust.md#rates-and-explanations).
 
 </div>
 
@@ -396,7 +396,7 @@ The sources below are the statutes and documents behind each step.
 - [Solidaritätszuschlag (de.wikipedia.org)](https://de.wikipedia.org/wiki/Solidarit%C3%A4tszuschlag): the surcharge's history. It is a secondary source, so the statutes above are the reference for the rules.
 - [Tax Development Act (Steuerfortentwicklungsgesetz, SteFeG)](https://github.com/kondominium/fiskus/raw/main/docs/references/2024-bgbl-steuerfortentwicklungsgesetz-I-449.pdf): the 2024 act that sets the surcharge thresholds for 2024, 2025 and 2026.
 - [Subsistence minimum report (Existenzminimumbericht)](https://github.com/kondominium/fiskus/raw/main/docs/references/2024-bt-drs-existenzminimumbericht-20-04443.pdf): the government's regular report on the subsistence minimum. The 2024 report is linked.
-- [Withholding guidance (Programmablaufplan, PAP)](https://github.com/kondominium/fiskus/raw/main/docs/references/2026-bmf-pap-2026.pdf): the Federal Ministry of Finance's yearly guidance for employers' withholding. Several year files in `rules/` cite it.
+- [Withholding guidance (Programmablaufplan, PAP)](https://github.com/kondominium/fiskus/raw/main/docs/references/2026-bmf-pap-2026.pdf): the Federal Ministry of Finance's yearly guidance for employers' withholding. Several year files in `data/rules/` cite it.
 - [Parental Allowance Act (Bundeselterngeld- und Elternzeitgesetz, BEEG)](https://www.gesetze-im-internet.de/beeg/): the rules for parental allowance.
 - [ELSTER](https://www.elster.de/): the official online tax portal.
 - [Lucide](https://lucide.dev): the icons, under their own license.
